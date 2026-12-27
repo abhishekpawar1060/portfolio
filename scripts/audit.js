@@ -27,7 +27,15 @@ const { chromium } = require("playwright-core");
 const BASE = process.env.SHOT_URL || "http://localhost:3000";
 const CHANNEL = process.env.CHANNEL || "chrome";
 
-const ROUTES = ["/", "/projects", "/projects/mcp-integration-hub"];
+const ROUTES = [
+  "/",
+  "/projects",
+  "/projects/mcp-integration-hub",
+  "/projects/no-code-agent-builder",
+  "/projects/clinical-data-review",
+  "/projects/clinical-data-platform",
+  "/projects/smart-finance-manager",
+];
 const MOTION_MODES = ["no-preference", "reduce"];
 const THEMES = ["dark", "light"];
 

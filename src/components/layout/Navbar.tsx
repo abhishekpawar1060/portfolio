@@ -45,12 +45,17 @@ export default function Navbar() {
 
     if (!sections.length) return;
 
+    /* The observer only reports changes, so keep the full set. An empty set
+       means the hero is in view, and nothing should be highlighted. */
+    const inView = new Set<string>();
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setSpied(visible[0].target.id);
+        for (const e of entries) {
+          if (e.isIntersecting) inView.add(e.target.id);
+          else inView.delete(e.target.id);
+        }
+        setSpied(sections.findLast((el) => inView.has(el.id))?.id ?? "");
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
     );
@@ -103,12 +108,12 @@ export default function Navbar() {
             </span>
             <span className="hidden flex-col leading-none sm:flex">
               <span className="font-display text-sm font-semibold tracking-tight">{site.name}</span>
-              <span className="mt-1 font-mono text-[0.65rem] text-muted-foreground">{site.role}</span>
+              <span className="mt-1 font-mono text-[0.7rem] text-muted-foreground">{site.role}</span>
             </span>
           </Link>
 
-          {/* --- Desktop links ------------------------------------------- */}
-          <ul className="hidden items-center gap-1 md:flex">
+          {/* --- Desktop links. From lg: on tablets they crowd out the name. */}
+          <ul className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => {
               const isActive = active === link.id;
               return (
@@ -150,7 +155,7 @@ export default function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="grid size-9 place-items-center rounded-lg border border-border/70 bg-card/50 text-muted-foreground backdrop-blur transition-colors hover:text-foreground md:hidden"
+              className="grid size-9 place-items-center rounded-lg border border-border/70 bg-card/50 text-muted-foreground backdrop-blur transition-colors hover:text-foreground lg:hidden"
             >
               {menuOpen ? <X className="size-[17px]" /> : <Menu className="size-[17px]" />}
             </button>
@@ -173,9 +178,11 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl md:hidden"
+            className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-xl lg:hidden"
           >
-            <div className="flex h-full flex-col justify-center px-8">
+            {/* min-h-full centres the list when it fits and lets it scroll when
+                it doesn't (phones held sideways); pt clears the header. */}
+            <div className="flex min-h-full flex-col justify-center px-8 pb-10 pt-24">
               <ul className="flex flex-col gap-1">
                 {navLinks.map((link, i) => (
                   <motion.li

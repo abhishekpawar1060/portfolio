@@ -86,7 +86,7 @@ export default function Experience() {
                         {item.role}
                       </h3>
                       {item.current && (
-                        <span className="rounded-full border border-jade/30 bg-jade/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-jade">
+                        <span className="rounded-full border border-jade/30 bg-jade/10 px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-jade">
                           Current
                         </span>
                       )}
@@ -104,9 +104,14 @@ export default function Experience() {
 
                     <ul className="mt-4 flex flex-col gap-2.5">
                       {item.points.map((point) => (
-                        <li key={point} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
+                        <li key={point.text} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
                           <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ember/60" />
-                          <span className="text-pretty">{point}</span>
+                          <span className="text-pretty">
+                            {point.lead && (
+                              <strong className="font-semibold text-foreground">{point.lead}: </strong>
+                            )}
+                            {point.text}
+                          </span>
                         </li>
                       ))}
                     </ul>

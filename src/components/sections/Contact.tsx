@@ -58,7 +58,7 @@ export default function Contact() {
               <Magnetic strength={0.14}>
                 <a
                   href={`mailto:${site.email}`}
-                  className="group inline-block font-display text-2xl font-semibold tracking-[-0.03em] sm:text-4xl lg:text-5xl"
+                  className="group inline-block font-display text-[min(6vw,1.5rem)] font-semibold tracking-[-0.03em] sm:text-4xl lg:text-5xl"
                 >
                   <span className="bg-gradient-to-r from-ember to-ember bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">
                     {site.email}

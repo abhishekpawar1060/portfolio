@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * reads as a reference list. Expanding gives you enough to decide whether to
  * open the full case study.
  *
- * TODO: content comes from src/data/projects.ts.
+ * Content comes from src/data/projects.ts.
  */
 export default function ProjectIndex() {
   const [openSlug, setOpenSlug] = useState<string | null>(projects[0]?.slug ?? null);
@@ -98,7 +98,7 @@ export default function ProjectIndex() {
 
                       <Link
                         href={`/projects/${project.slug}`}
-                        className="group/link mt-6 inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-ember"
+                        className="group/link mt-4 inline-flex items-center gap-2 py-2 text-sm font-medium transition-colors hover:text-ember"
                       >
                         Read the full case study
                         <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />

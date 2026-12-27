@@ -19,6 +19,16 @@ export function LinkedInIcon({ className }: IconProps) {
   );
 }
 
+export function MediumIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <ellipse cx="6.77" cy="12" rx="6.77" ry="6.82" />
+      <ellipse cx="17.57" cy="12" rx="3.39" ry="6.42" />
+      <ellipse cx="22.81" cy="12" rx="1.19" ry="5.75" />
+    </svg>
+  );
+}
+
 export function LeetCodeIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>

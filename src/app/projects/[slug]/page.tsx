@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: `${project.title} — ${project.tagline}`,
       description: project.summary,
       type: "article",
+      // Defining openGraph here replaces the root layout's, image included.
+      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     },
   };
 }
@@ -61,7 +63,7 @@ export default async function CaseStudyPage({ params }: Params) {
         <Container size="wide">
           <Link
             href="/#work"
-            className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-ember"
+            className="group -my-2 inline-flex items-center gap-2 py-2 text-sm text-muted-foreground transition-colors hover:text-ember"
           >
             <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
             All work
@@ -89,7 +91,6 @@ export default async function CaseStudyPage({ params }: Params) {
 
           {externalLinks.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-3">
-              {/* TODO: real URLs go in data/projects.ts → links */}
               {externalLinks.map((link) => (
                 <a
                   key={link.label}
@@ -120,7 +121,7 @@ export default async function CaseStudyPage({ params }: Params) {
       <Container size="wide" className="pb-24">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           {/* ------------------------------------------------ Sticky aside */}
-          <aside className="lg:col-span-4 lg:order-2">
+          <aside className="min-w-0 lg:col-span-4 lg:order-2">
             <div className="flex flex-col gap-4 lg:sticky lg:top-28">
               {/* Role card */}
               <SpotlightCard accent={project.accent} className="p-6">
@@ -148,7 +149,7 @@ export default async function CaseStudyPage({ params }: Params) {
                 <div className="mt-4 flex flex-col gap-4">
                   {project.stack.map((group) => (
                     <div key={group.group}>
-                      <p className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                      <p className="mb-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">
                         {group.group}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -166,10 +167,12 @@ export default async function CaseStudyPage({ params }: Params) {
           </aside>
 
           {/* ------------------------------------------------------- Main */}
-          <div className="flex flex-col gap-16 lg:col-span-8 lg:order-1">
+          {/* min-w-0 lets the wide diagram scroll inside its frame on phones
+              instead of stretching the page. */}
+          <div className="flex min-w-0 flex-col gap-16 lg:col-span-8 lg:order-1">
             {/* ---- Problem ------------------------------------------- */}
             <Reveal as="section">
-              <SectionMark index="01" label="The problem" />
+              <SectionMark index="01" label="The problem" className="mb-5" />
               <p className="text-pretty leading-relaxed text-muted-foreground sm:text-lg">
                 {project.problem.context}
               </p>
@@ -193,7 +196,7 @@ export default async function CaseStudyPage({ params }: Params) {
 
             {/* ---- Approach ------------------------------------------ */}
             <Reveal as="section">
-              <SectionMark index="02" label="Approach & architecture" />
+              <SectionMark index="02" label="Approach & architecture" className="mb-5" />
               <p className="text-pretty leading-relaxed text-muted-foreground sm:text-lg">
                 {project.approach.summary}
               </p>
@@ -232,7 +235,7 @@ export default async function CaseStudyPage({ params }: Params) {
 
             {/* ---- Outcomes ------------------------------------------ */}
             <Reveal as="section" stagger={0.08}>
-              <SectionMark index="03" label="Outcomes" />
+              <SectionMark index="03" label="Outcomes" className="mb-5" />
               <div className="panel-grid rounded-2xl sm:grid-cols-2">
                 {project.outcomes.map((metric) => (
                   <RevealItem key={metric.label} className="panel-cell p-6">
@@ -240,13 +243,12 @@ export default async function CaseStudyPage({ params }: Params) {
                   </RevealItem>
                 ))}
               </div>
-              {/* TODO: placeholder numbers — replace in data/projects.ts */}
             </Reveal>
 
             {/* ---- Reflection ---------------------------------------- */}
             {project.reflection && (
               <Reveal as="section">
-                <SectionMark index="04" label="In hindsight" />
+                <SectionMark index="04" label="In hindsight" className="mb-5" />
                 <blockquote className="relative rounded-2xl border border-border/70 bg-card/50 p-6 sm:p-8">
                   <Quote aria-hidden className="absolute right-6 top-6 size-8 text-ember/10" />
                   <p className="text-pretty text-lg leading-relaxed sm:text-xl">

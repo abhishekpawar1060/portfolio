@@ -58,13 +58,13 @@ export default function Skills() {
             const accent = ACCENTS[category.accent];
 
             return (
-              <RevealItem key={category.name} className="h-full">
+              <RevealItem key={category.name} className="h-full min-w-0">
                 <SpotlightCard accent={category.accent} className="h-full p-6 sm:p-7">
                   <header className="flex flex-col gap-2 border-b border-border/60 pb-5">
                     <div className="flex items-center gap-3">
                       <span
                         className={cn(
-                          "grid size-6 place-items-center rounded-md border font-mono text-[0.65rem] font-semibold",
+                          "grid size-6 place-items-center rounded-md border font-mono text-[0.7rem] font-semibold",
                           accent.chip,
                         )}
                       >
@@ -83,12 +83,12 @@ export default function Skills() {
                         key={skill.name}
                         className="group/skill flex items-center justify-between gap-4 border-b border-border/60 py-2.5 last:border-0"
                       >
-                        <span className="flex min-w-0 items-baseline gap-2">
-                          <span className="truncate text-sm transition-colors duration-300 group-hover/skill:text-foreground">
+                        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                          <span className="text-sm transition-colors duration-300 group-hover/skill:text-foreground">
                             {skill.name}
                           </span>
                           {skill.note && (
-                            <span className="shrink-0 font-mono text-[0.65rem] text-muted-foreground">
+                            <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
                               {skill.note}
                             </span>
                           )}

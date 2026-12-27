@@ -13,7 +13,7 @@ import { featuredProjects, projects } from "@/data/projects";
  * grid of identical cards would give every project the same weight, which is
  * exactly what a portfolio should not do.
  *
- * TODO: project content lives in src/data/projects.ts — nothing here needs
+ * Project content lives in src/data/projects.ts — nothing here needs
  * editing to add, remove or reorder projects.
  */
 export default function Projects() {

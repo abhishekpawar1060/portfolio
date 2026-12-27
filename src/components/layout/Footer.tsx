@@ -21,14 +21,14 @@ export default function Footer() {
           </div>
 
           <nav aria-label="Footer navigation">
-            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-1">
+            <ul className="grid grid-cols-2 gap-x-10 sm:grid-cols-1">
               {navLinks.map((link) => (
                 <li key={link.id}>
                   <Link
                     href={link.href}
-                    className="group flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-ember"
+                    className="group flex items-center gap-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-ember"
                   >
-                    <span aria-hidden="true" className="font-mono text-[0.65rem] opacity-50">
+                    <span aria-hidden="true" className="font-mono text-[0.7rem] opacity-50">
                       {link.index} /
                     </span>
                     {link.label}

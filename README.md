@@ -1,7 +1,7 @@
 # Portfolio
 
 Next.js 16 (App Router) + React 19 + Tailwind v4 + Framer Motion.
-Dark-first, token-driven design system. All content is placeholder — see below.
+Dark-first, token-driven design system. All content lives in `src/data/`.
 
 ```bash
 npm run dev     # http://localhost:3000
@@ -36,7 +36,7 @@ npm run shots -- light         # light theme, desktop
 npm run shots -- dark mobile   # dark theme, 390px
 ```
 
-## Swapping in your real content
+## Editing the content
 
 **You should not need to touch a component.** Everything lives in `src/data/`,
 typed by `src/types/index.ts`, so TypeScript flags anything you miss.
@@ -50,14 +50,9 @@ typed by `src/types/index.ts`, so TypeScript flags anything you miss.
 | `src/data/writing.ts` | Writing section |
 | `src/data/navigation.ts` | Navbar/footer links (`id` must match a section `id` in `page.tsx`) |
 
-A handful of longer prose blocks live inline in the component that renders them,
-each marked `TODO:` — the About bio, principles and quick-stack in
-`src/components/sections/About.tsx`, and the section headings/descriptions in
-each section file. Grep for `TODO:` to find every placeholder:
-
-```bash
-grep -rn "TODO:" src/
-```
+A few longer prose blocks live in the component that renders them: the About bio,
+principles and quick-stack in `src/components/sections/About.tsx`, and the section
+headings and descriptions in each section file.
 
 ### Adding a project
 
@@ -72,12 +67,11 @@ data renders as a styled flow diagram. To use a real diagram, drop the file in
 
 ### Portrait
 
-`src/components/sections/About.tsx` has a placeholder frame with the exact
-`next/image` snippet to paste in, commented above it.
+Replace `public/portrait.png`. Keep it a transparent PNG: the backdrop shows through.
 
 ### Résumé
 
-Drop your PDF at `public/resume.pdf` (path configurable via `site.resume`).
+Replace `public/Abhishek_Pawar_Resume.pdf` (path configurable via `site.resume`).
 
 ## Conventions
 

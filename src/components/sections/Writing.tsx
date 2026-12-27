@@ -9,7 +9,7 @@ import { posts } from "@/data/writing";
  * Writing index. An editorial list rather than cards — posts are text, and a
  * list gives the titles room to be the thing you actually read.
  *
- * TODO: posts live in src/data/writing.ts. To drop this section entirely,
+ * Posts live in src/data/writing.ts. To drop this section entirely,
  * remove <Writing /> from src/app/page.tsx and delete the nav entry.
  */
 export default function Writing() {
@@ -19,8 +19,8 @@ export default function Writing() {
         <SectionHeading
           index="05"
           kicker="Writing"
-          title="Notes from things that broke."
-          description="Mostly post-mortems with the names removed, and the occasional argument about evaluation."
+          title="Things I've written."
+          description="Longer-form pieces, published on Medium."
         />
 
         <Reveal stagger={0.08} className="mt-14 border-t border-border/60" amount={0.05}>
@@ -40,17 +40,19 @@ export default function Writing() {
                 />
 
                 <div className="flex items-center gap-3 sm:col-span-3 sm:flex-col sm:items-start sm:gap-1.5">
-                  <time
-                    dateTime={post.date}
-                    className="font-mono text-xs text-muted-foreground"
-                  >
-                    {new Date(post.date).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </time>
-                  <span className="rounded-md border border-border/70 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground transition-colors duration-300 group-hover:border-ember/40 group-hover:text-ember">
+                  {post.date && (
+                    <time
+                      dateTime={post.date}
+                      className="font-mono text-xs text-muted-foreground"
+                    >
+                      {new Date(post.date).toLocaleDateString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </time>
+                  )}
+                  <span className="rounded-md border border-border/70 px-2 py-0.5 font-mono text-[0.7rem] text-muted-foreground transition-colors duration-300 group-hover:border-ember/40 group-hover:text-ember">
                     {post.tag}
                   </span>
                 </div>
@@ -59,12 +61,16 @@ export default function Writing() {
                   <h3 className="text-balance font-display text-xl font-semibold tracking-tight transition-colors duration-300 group-hover:text-ember sm:text-2xl">
                     {post.title}
                   </h3>
-                  <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                    {post.excerpt}
-                  </p>
-                  <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground">
-                    {post.readingTime} read
-                  </p>
+                  {post.excerpt && (
+                    <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                      {post.excerpt}
+                    </p>
+                  )}
+                  {post.readingTime && (
+                    <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground">
+                      {post.readingTime} read
+                    </p>
+                  )}
                 </div>
 
                 <div className="hidden justify-end sm:col-span-1 sm:flex">

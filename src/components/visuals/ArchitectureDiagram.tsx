@@ -30,7 +30,7 @@ export default function ArchitectureDiagram({
         />
 
         {image ? (
-          /* TODO: real diagram path comes from data/projects.ts →
+          /* The image path comes from data/projects.ts →
              approach.diagram.image. Sizes assume a full-width figure. */
           <Image
             src={image}
@@ -48,7 +48,7 @@ export default function ArchitectureDiagram({
                   <div className="flex w-[190px] shrink-0 flex-col gap-2 lg:w-auto lg:flex-1">
                     {/* Stage label */}
                     <div className="flex items-center gap-2 px-1">
-                      <span className="font-mono text-[0.65rem] tabular-nums text-ember">
+                      <span className="font-mono text-[0.7rem] tabular-nums text-ember">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="label text-foreground/70">{stage.name}</span>
@@ -68,7 +68,7 @@ export default function ArchitectureDiagram({
                             {node.detail}
                           </p>
                           {node.tech && (
-                            <p className="mt-2 font-mono text-[0.65rem] text-ember">{node.tech}</p>
+                            <p className="mt-2 font-mono text-[0.7rem] text-ember">{node.tech}</p>
                           )}
                         </div>
                       ))}

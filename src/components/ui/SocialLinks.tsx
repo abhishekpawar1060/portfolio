@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react";
 
 import { site } from "@/data/site";
-import { GitHubIcon, LinkedInIcon, LeetCodeIcon } from "@/components/ui/icons";
+import { GitHubIcon, LinkedInIcon, LeetCodeIcon, MediumIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /* Remove any entry you don't want shown — the URLs live in data/site.ts */
@@ -9,6 +9,7 @@ const links = [
   { label: "GitHub", href: site.socials.github, Icon: GitHubIcon },
   { label: "LinkedIn", href: site.socials.linkedin, Icon: LinkedInIcon },
   { label: "LeetCode", href: site.socials.leetcode, Icon: LeetCodeIcon },
+  { label: "Medium", href: site.socials.medium, Icon: MediumIcon },
   { label: "Email", href: `mailto:${site.email}`, Icon: Mail },
 ];
 

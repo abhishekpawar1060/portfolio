@@ -31,7 +31,7 @@ export default function Hero() {
     return () => clearInterval(id);
   }, [reduced]);
 
-  const headline = "I build systems for";
+  const headline = "I build";
 
   return (
     <section
@@ -63,7 +63,10 @@ export default function Hero() {
             {/* Headline. Word-by-word rise — the classic reveal, but the second
                 line swaps its tail phrase on a timer so the hero keeps moving
                 without anything spinning or bouncing. */}
-            <h1 className="mt-8 font-display text-[clamp(2.5rem,7.5vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+            {/* The rotating phrase must fit on one line: its box is one line tall
+                and clips the rest. These sizes fit the longest phrase in
+                data/site.ts from 320px up — recheck them if you add a longer one. */}
+            <h1 className="mt-8 font-display text-[min(8.8vw,4.75rem)] font-semibold lg:text-[clamp(3.75rem,6vw,4.75rem)] leading-[0.95] tracking-[-0.045em]">
               <span className="sr-only">
                 {headline} {site.roles.join(", ")}
               </span>
@@ -86,7 +89,7 @@ export default function Hero() {
                 ))}
               </span>
 
-              <span aria-hidden className="relative mt-1 block h-[1.05em] overflow-hidden">
+              <span aria-hidden className="relative mt-1 block h-[1.25em] overflow-hidden">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={site.roles[roleIndex]}
@@ -94,7 +97,7 @@ export default function Hero() {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: "-100%", opacity: 0 }}
                     transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                    className="text-gradient absolute inset-x-0 block"
+                    className="text-gradient absolute left-0 block whitespace-nowrap pb-[0.2em]"
                   >
                     {site.roles[roleIndex]}
                   </motion.span>

@@ -20,7 +20,7 @@ export const site = {
 
   /** The positioning statement — the most important sentence on the site. */
   positioning:
-    "I build multi-agent LLM systems for regulated clinical data, where a confidently wrong answer is a compliance problem rather than a bad demo. Agent orchestration on Google ADK, self-hosted MCP tool servers, and the guardrails that decide what the system refuses to do.",
+    "I build multi-agent LLM systems for regulated clinical data, where a confidently wrong answer is a compliance problem rather than a bad demo. I led the teams behind a no-code agent builder on Google ADK and an MCP hub of 50+ servers and 700+ tools, and built the guardrails that decide what the system refuses to do.",
 
   /** One-line descriptor under the nav mark and in metadata. */
   tagline: "Multi-agent LLM systems for regulated clinical data.",
@@ -37,16 +37,17 @@ export const site = {
     github: "https://github.com/abhishekpawar1060",
     linkedin: "https://www.linkedin.com/in/abhishekpawar7218",
     leetcode: "https://leetcode.com/u/abhishekpawar7218",
+    medium: "https://medium.com/@abhishekpawar7218",
   },
 
-  /** Canonical URL — used for metadata + Open Graph. TODO: set your domain. */
-  url: "https://example.com",
+  /** Canonical URL — used for metadata + Open Graph. No trailing slash. */
+  url: "https://portfolio-indol-rho-94.vercel.app",
 } as const;
 
 /** Headline stats in the hero. Every one of these is verifiable from work
  *  you've actually shipped — keep it that way. */
 export const heroStats = [
-  { value: "6", label: "Agent topologies shipped" },
-  { value: "MCP", label: "Integration hub delivered" },
-  { value: "3", label: "LLM providers integrated" },
+  { value: "50+", label: "MCP servers in the hub I led" },
+  { value: "700+", label: "Tools exposed to agents" },
+  { value: "15+", label: "Applications kept in sync" },
 ] as const;

@@ -2,7 +2,7 @@
    CONTENT TYPES
    ----------------------------------------------------------------------------
    The shape of every piece of content on the site. The files in `src/data/`
-   are the only place you need to edit to swap placeholder content for real
+   are the only place you need to edit to update the site's
    content — TypeScript will tell you if you miss a required field.
    ========================================================================= */
 
@@ -126,8 +126,9 @@ export interface ExperienceItem {
   location: string;
   /** One-line company descriptor. */
   companyNote: string;
-  /** 2–4 bullets. Lead with impact. */
-  points: string[];
+  /** Lead with impact. `lead` is an optional bold project name that opens the
+   *  bullet; bullets without one continue the project above. */
+  points: { lead?: string; text: string }[];
   /** Rendered as mono chips under the bullets. */
   stack: string[];
   /** Highlights the entry as the current role. */
@@ -144,10 +145,10 @@ export interface Certification {
 export interface Post {
   slug: string;
   title: string;
-  excerpt: string;
+  excerpt?: string;
   /** ISO date — formatted at render time. */
-  date: string;
-  readingTime: string;
+  date?: string;
+  readingTime?: string;
   tag: string;
   /** External link (Substack, Medium, etc.) or an internal route. */
   href: string;

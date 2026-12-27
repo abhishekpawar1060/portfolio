@@ -9,7 +9,7 @@ import { site } from "@/data/site";
 
 const bio = [
   "I build multi-agent LLM systems for clinical trial data — a domain where a confidently wrong answer isn't a bad demo, it's a regulatory problem. Most of my work sits in the gap between a model that produces plausible text and a system you can actually let near a validated dataset.",
-  "Day to day, I work on multi-agent systems, MCP integrations for data and information tools, and the access and safety controls around them.",
+  "At Dizzaroo I lead teams of 3–4 on a no-code agent builder, an MCP hub of 50+ servers and 700+ tools, and a data platform that keeps 15+ applications in sync. I also built a clinical data review tool on my own.",
   "I finished my B.Tech in Computer Science in 2025 and have been shipping production LLM systems since before I graduated. I'm still early enough in this to be genuinely curious about how other people solve these problems, and far enough in to know which parts break.",
 ];
 
