@@ -1,120 +1,70 @@
-"use client";
-
-import { motion } from "framer-motion";
+import Link from "next/link";
 
 import Container from "@/components/ui/Container";
-import Reveal, { RevealItem } from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import SpotlightCard from "@/components/ui/SpotlightCard";
-import { ACCENTS, type Accent } from "@/lib/accents";
-import { skillCategories, currentlyLearning } from "@/data/skills";
-import { cn } from "@/lib/utils";
+import { getProject } from "@/data/projects";
+import { currentlyLearning, skillGroups } from "@/data/skills";
 
-const SEGMENTS = 5;
-
-/** Five-segment level meter. Reads faster than a percentage bar and doesn't
- *  pretend to a precision that "how good are you at Kubernetes" doesn't have. */
-function LevelMeter({ level, accent }: { level: number; accent: Accent }) {
-
-
-  return (
-    <span className="flex shrink-0 items-center gap-[3px]" aria-label={`${level} out of ${SEGMENTS}`}>
-      {Array.from({ length: SEGMENTS }, (_, i) => (
-        <motion.span
-          key={i}
-          className={cn(
-            "h-3 w-[3px] rounded-full origin-bottom",
-            i < level ? ACCENTS[accent].fill : "bg-border",
-          )}
-          initial={{ scaleY: 0.2, opacity: 0.4 }}
-          whileInView={{ scaleY: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.8 }}
-          transition={{ duration: 0.4, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-        />
-      ))}
-    </span>
-  );
-}
+const group = "grid gap-x-8 gap-y-5 border-t border-foreground pt-5 lg:grid-cols-12";
 
 /**
- * Skills grouped by category rather than dumped as a tag cloud, with an honest
- * depth indicator per item.
+ * Skills as things I can do: the tools, what I built with them, and links to
+ * the proof. No scores, because a reader cannot check a score.
  *
- * Categories, skills and levels all live in src/data/skills.ts.
+ * Everything lives in src/data/skills.ts.
  */
 export default function Skills() {
   return (
-    <section id="skills" className="relative scroll-mt-24 py-24 sm:py-32">
+    <section id="skills" className="py-14 sm:py-20">
       <Container size="wide">
         <SectionHeading
-          index="03"
-          kicker="Capabilities"
-          title="What I reach for, and how deep it goes."
-          description="Five bars means I've operated it in production and could debug it at 3am. One means I've read the docs. No inflation."
+          title="What I can do, and where I did it."
+          description="Each skill comes with the tools, what I built with them, and the projects that show it."
         />
 
-        <Reveal stagger={0.1} className="mt-14 grid gap-5 md:grid-cols-2" amount={0.05}>
-          {skillCategories.map((category) => {
-            const accent = ACCENTS[category.accent];
+        <div className="mt-12 flex flex-col gap-12">
+          {skillGroups.map(({ name, blurb, skills }) => (
+            <div key={name} className={group}>
+              <div className="lg:col-span-3">
+                <h3 className="text-xl font-bold tracking-tight">{name}</h3>
+                <p className="mt-1 max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">{blurb}</p>
+              </div>
 
-            return (
-              <RevealItem key={category.name} className="h-full min-w-0">
-                <SpotlightCard accent={category.accent} className="h-full p-6 sm:p-7">
-                  <header className="flex flex-col gap-2 border-b border-border/60 pb-5">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={cn(
-                          "grid size-6 place-items-center rounded-md border font-mono text-[0.7rem] font-semibold",
-                          accent.chip,
-                        )}
-                      >
-                        {category.skills.length}
-                      </span>
-                      <h3 className="font-display text-lg font-semibold tracking-tight">
-                        {category.name}
-                      </h3>
+              <ul className="lg:col-span-9">
+                {skills.map((skill) => (
+                  <li key={skill.name}
+                    className="grid gap-x-8 gap-y-2 border-t border-border py-5 lg:grid-cols-9 lg:first:border-t-0 lg:first:pt-0">
+                    <h4 className="text-lg font-semibold leading-snug lg:col-span-2">{skill.name}</h4>
+                    <div className="lg:col-span-5">
+                      <p className="font-medium leading-relaxed">{skill.tools.join(", ")}</p>
+                      <p className="mt-1 text-pretty leading-relaxed text-muted-foreground">{skill.proof}</p>
                     </div>
-                    <p className="text-sm text-muted-foreground">{category.blurb}</p>
-                  </header>
+                    {skill.projects && (
+                      <ul aria-label={`Projects that show ${skill.name}`} className="flex flex-wrap gap-x-5 text-sm lg:col-span-2 lg:flex-col">
+                        {skill.projects.map((slug) => (
+                          <li key={slug}>
+                            <Link href={`/projects/${slug}`} className="link-ink inline-block py-1.5 lg:py-0.5">
+                              {getProject(slug)?.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-                  <ul className="mt-5 flex flex-col">
-                    {category.skills.map((skill) => (
-                      <li
-                        key={skill.name}
-                        className="group/skill flex items-center justify-between gap-4 border-b border-border/60 py-2.5 last:border-0"
-                      >
-                        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                          <span className="text-sm transition-colors duration-300 group-hover/skill:text-foreground">
-                            {skill.name}
-                          </span>
-                          {skill.note && (
-                            <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
-                              {skill.note}
-                            </span>
-                          )}
-                        </span>
-                        <LevelMeter level={skill.level} accent={category.accent} />
-                      </li>
-                    ))}
-                  </ul>
-                </SpotlightCard>
-              </RevealItem>
-            );
-          })}
-        </Reveal>
-
-        {/* Currently learning — data/skills.ts */}
-        <Reveal className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border/60 bg-card/50 px-5 py-4">
-          <span className="label text-muted-foreground">Currently learning</span>
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {currentlyLearning.map((item) => (
-              <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="size-1 rounded-full bg-ember" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
+          <div className={group}>
+            <h3 className="text-xl font-bold tracking-tight lg:col-span-3">Learning now</h3>
+            <ul className="grid gap-x-8 gap-y-2 leading-relaxed sm:grid-cols-2 lg:col-span-9">
+              {currentlyLearning.map((topic) => (
+                <li key={topic}>{topic}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </Container>
     </section>
   );

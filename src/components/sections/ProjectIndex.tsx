@@ -1,122 +1,44 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 
-import MetricStat from "@/components/ui/MetricStat";
-import Tag from "@/components/ui/Tag";
-import { ACCENTS } from "@/lib/accents";
+import Facts from "@/components/ui/Facts";
 import { projects } from "@/data/projects";
-import { cn } from "@/lib/utils";
 
 /**
- * The full project index — an accordion rather than more cards, so the archive
- * reads as a reference list. Expanding gives you enough to decide whether to
- * open the full case study.
+ * The full project index. Native <details> elements sharing a `name`, so the
+ * browser keeps one row open at a time without any JavaScript.
  *
  * Content comes from src/data/projects.ts.
  */
 export default function ProjectIndex() {
-  const [openSlug, setOpenSlug] = useState<string | null>(projects[0]?.slug ?? null);
-
   return (
-    <ul className="border-t border-border/60">
-      {projects.map((project, i) => {
-        const isOpen = openSlug === project.slug;
-        const accentText = ACCENTS[project.accent].text;
-
-        return (
-          <li key={project.slug} className="border-b border-border/60">
-            {/* --- Row -------------------------------------------------- */}
-            <button
-              type="button"
-              onClick={() => setOpenSlug(isOpen ? null : project.slug)}
-              aria-expanded={isOpen}
-              aria-controls={`project-panel-${project.slug}`}
-              className="group flex w-full items-center gap-4 py-6 text-left sm:gap-6"
-            >
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-
+    <ul className="border-t border-foreground">
+      {projects.map((project, i) => (
+        <li key={project.slug} className="border-b border-foreground">
+          <details name="projects" open={i === 0} className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-6 py-5 transition-colors hover:bg-card hover:text-iris [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span
-                    className={cn(
-                      "font-display text-xl font-semibold tracking-tight transition-colors duration-300 sm:text-2xl",
-                      isOpen && accentText,
-                      !isOpen && "group-hover:text-ember",
-                    )}
-                  >
-                    {project.title}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{project.tagline}</span>
-                </span>
+                <span className="block text-xl font-bold tracking-tight sm:text-2xl">{project.title}</span>
+                <span className="mt-0.5 block text-muted-foreground">{project.tagline}</span>
               </span>
+              <span className="hidden shrink-0 text-sm text-muted-foreground sm:block">{project.period}</span>
+              <Plus aria-hidden className="size-6 shrink-0 transition-transform group-open:rotate-45" />
+            </summary>
 
-              <span className="hidden shrink-0 font-mono text-[0.7rem] text-muted-foreground sm:block">
-                {project.period}
-              </span>
-
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-300",
-                  isOpen ? "border-ember/40 text-ember" : "border-border/70 text-muted-foreground",
-                )}
-              >
-                {isOpen ? <Minus className="size-3.5" /> : <Plus className="size-3.5" />}
-              </span>
-            </button>
-
-            {/* --- Panel ------------------------------------------------ */}
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={`project-panel-${project.slug}`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="grid gap-8 pb-8 sm:grid-cols-12 sm:gap-10">
-                    <div className="sm:col-span-7 sm:col-start-2">
-                      <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-                        {project.summary}
-                      </p>
-
-                      <div className="mt-5 flex flex-wrap gap-1.5">
-                        {project.tags.map((tag) => (
-                          <Tag key={tag} size="sm">
-                            {tag}
-                          </Tag>
-                        ))}
-                      </div>
-
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        className="group/link mt-4 inline-flex items-center gap-2 py-2 text-sm font-medium transition-colors hover:text-ember"
-                      >
-                        Read the full case study
-                        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
-                      </Link>
-                    </div>
-
-                    <div className="flex flex-col gap-5 sm:col-span-4">
-                      {project.highlights.map((metric) => (
-                        <MetricStat key={metric.label} metric={metric} size="sm" />
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </li>
-        );
-      })}
+            <div className="grid gap-8 pb-8 pt-2 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <p className="max-w-prose text-pretty leading-relaxed text-muted-foreground">{project.summary}</p>
+                <p className="mt-3 text-sm">{project.tags.join(", ")}</p>
+                <Link href={`/projects/${project.slug}`} aria-label={`Read the ${project.title} case study`}
+                  className="link-ink mt-3 inline-flex min-h-10 items-center gap-1.5 font-semibold">
+                  Read the full case study <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <Facts items={project.highlights} className="sm:grid-cols-3 lg:col-span-5 lg:self-start" />
+            </div>
+          </details>
+        </li>
+      ))}
     </ul>
   );
 }

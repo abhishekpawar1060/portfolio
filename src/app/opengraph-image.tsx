@@ -14,7 +14,7 @@ import { site } from "@/data/site";
    2. It reads from data/site.ts, so changing your name or tagline updates
       the link preview automatically — no re-export, no drift.
 
-   The portrait is embedded byte-for-byte from public/portrait.png. It is
+   The portrait is embedded byte-for-byte from public/profile.jpg. It is
    never redrawn or "enhanced" — a subtly-wrong version of your own face is
    worse than no photo at all.
    ========================================================================= */
@@ -28,174 +28,34 @@ function dataUri(bytes: Buffer, mime: string) {
   return `data:${mime};base64,${bytes.toString("base64")}`;
 }
 
+const INK = "#16181d";
+const PAPER = "#f1efe8";
+
+/** The light theme's sheet: ink frame, title, photo, and a title block below. */
 export default async function OpengraphImage() {
-  const background = dataUri(readFileSync(join(process.cwd(), "src/app/og-background.png")), "image/png");
-  const portrait = dataUri(readFileSync(join(process.cwd(), "public/portrait.png")), "image/png");
+  const photo = dataUri(readFileSync(join(process.cwd(), "public/profile.jpg")), "image/jpeg");
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          position: "relative",
-          // Matches --background in the dark theme; shows through if the
-          // background image ever fails to load.
-          backgroundColor: "#0f0b08",
-        }}
-      >
-        {/* Generated atmosphere */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={background}
-          alt=""
-          width={1200}
-          height={630}
-          style={{ position: "absolute", inset: 0, objectFit: "cover" }}
-        />
-
-        {/* Darkening scrim on the left so the copy always clears contrast,
-            whatever the generated background happens to look like. */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(90deg, rgba(15,11,8,0.95) 0%, rgba(15,11,8,0.85) 45%, rgba(15,11,8,0.35) 100%)",
-          }}
-        />
-
-        {/* Content */}
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            width: "100%",
-            height: "100%",
-            padding: "72px 80px",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          {/* ---------------------------------------------------- Left: copy */}
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 700 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  border: "2px solid rgba(241,144,58,0.45)",
-                  backgroundColor: "rgba(241,144,58,0.12)",
-                  color: "#f1903a",
-                  fontSize: 18,
-                  fontWeight: 700,
-                }}
-              >
-                {site.shortName}
-              </div>
-              <div
-                style={{
-                  color: "#f1903a",
-                  fontSize: 20,
-                  letterSpacing: 4,
-                  textTransform: "uppercase",
-                }}
-              >
-                {site.role}
-              </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", padding: 36, backgroundColor: PAPER, color: INK }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, border: `3px solid ${INK}` }}>
+          <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between", padding: "0 52px" }}>
+            <div style={{ display: "flex", flexDirection: "column", width: 660 }}>
+              <div style={{ fontSize: 78, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>{site.name}</div>
+              <div style={{ marginTop: 24, fontSize: 34, lineHeight: 1.3 }}>{site.headline}</div>
+              <div style={{ display: "flex", marginTop: 34, width: 200, height: 8, backgroundColor: "#1e3a9e" }} />
             </div>
-
-            <div
-              style={{
-                marginTop: 34,
-                color: "#efece7",
-                fontSize: 76,
-                fontWeight: 700,
-                letterSpacing: -2.5,
-                lineHeight: 1.02,
-              }}
-            >
-              {site.name}
-            </div>
-
-            <div
-              style={{
-                marginTop: 26,
-                color: "rgba(239,236,231,0.78)",
-                fontSize: 29,
-                lineHeight: 1.35,
-                maxWidth: 620,
-              }}
-            >
-              {site.tagline}
-            </div>
-
-            <div style={{ display: "flex", marginTop: 42, gap: 12 }}>
-              {["Google ADK", "MCP", "Guardrails"].map((chip) => (
-                <div
-                  key={chip}
-                  style={{
-                    display: "flex",
-                    padding: "9px 18px",
-                    borderRadius: 8,
-                    border: "1px solid rgba(239,236,231,0.18)",
-                    color: "rgba(239,236,231,0.72)",
-                    fontSize: 20,
-                  }}
-                >
-                  {chip}
-                </div>
-              ))}
+            <div style={{ display: "flex", padding: 12, backgroundColor: "#ffffff", border: `2px solid ${INK}` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="" width={294} height={320} />
             </div>
           </div>
-
-          {/* ------------------------------------------------ Right: portrait
-              A background-removed cutout, so there's no frame — the subject
-              stands directly on the background with a glow behind him. */}
-          <div
-            style={{
-              display: "flex",
-              position: "relative",
-              width: 372,
-              height: 466,
-              alignItems: "flex-end",
-              justifyContent: "center",
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "radial-gradient(closest-side, rgba(241,144,58,0.30), rgba(241,144,58,0.06) 60%, transparent 78%)",
-              }}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={portrait}
-              alt=""
-              width={372}
-              height={466}
-              style={{ objectFit: "contain" }}
-            />
-            {/* The cutout was cropped at chest height, so it ends on a hard
-                horizontal line. Fade it into the background instead. */}
-            <div
-              style={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 118,
-                background:
-                  "linear-gradient(to top, #0f0b08 12%, rgba(15,11,8,0.72) 45%, transparent 100%)",
-              }}
-            />
+          <div style={{ display: "flex", borderTop: `3px solid ${INK}`, fontSize: 26 }}>
+            {[site.role, site.location, "Google ADK, MCP, guardrails"].map((text, i) => (
+              <div key={text} style={{ display: "flex", flex: i === 2 ? 1.6 : 1, padding: "20px 28px", borderLeft: i ? `2px solid ${INK}` : "none" }}>
+                {text}
+              </div>
+            ))}
           </div>
         </div>
       </div>

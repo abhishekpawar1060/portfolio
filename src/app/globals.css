@@ -1,229 +1,113 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Laptop screens that are wide but not tall: the hero tightens to fit. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 820px));
 
 /* ============================================================================
-   DESIGN SYSTEM — "Warm Ink"
+   DESIGN SYSTEM — "Working Drawing"
    ----------------------------------------------------------------------------
-   A technical-but-warm palette. Base is a warm near-black (slightly brown-
-   shifted, never blue-gray/corporate). Accents are ember (amber-orange),
-   jade (signal green, used only for positive metrics), and iris (violet,
-   used sparingly for depth in the background mesh).
+   The site is an engineering drawing. Light is ink on paper; dark is the
+   same sheet in white line on slate.
 
-   All colors are OKLCH so lightness ramps stay perceptually even.
-   Everything is token-driven — retheme the whole site from this one block.
+   Colour carries meaning, so use it that way:
+     --foreground  ink: what exists
+     --iris        blue: structure, movement, links, hover
+     --jade        green: an answer came back
+     --ember       orange: a DECISION or a REFUSAL. Never decoration.
+
+   Contrast was checked for every text colour on page, card and secondary.
+   --border is for quiet rules only: a line that carries meaning uses ink.
    ========================================================================= */
 
 @theme inline {
-  /* --- Core surface + text tokens (shadcn-compatible) --------------------- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  /* --- Brand accents ------------------------------------------------------ */
   --color-ember: var(--ember);
-  --color-ember-soft: var(--ember-soft);
   --color-jade: var(--jade);
   --color-iris: var(--iris);
 
-  /* --- Typography --------------------------------------------------------- */
-  /* Display/headings: Space Grotesk — geometric, technical, a little odd.
-     Body: Inter — quiet workhorse.
-     Mono: JetBrains Mono — used as a *design element* (labels, indices,
-     metrics), not just for code. */
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Archivo has a width axis: headings run wide, body text normal.
+     B612 Mono was drawn for cockpit displays; keep it for measurements. */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-b612-mono), ui-monospace, monospace;
 
-  /* --- Radii -------------------------------------------------------------- */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 2);
-
-  /* --- Motion ------------------------------------------------------------- */
-  --animate-aurora: aurora 24s ease-in-out infinite;
-  --animate-drift: drift 30s ease-in-out infinite alternate;
-  --animate-pulse-ring: pulse-ring 3s ease-out infinite;
+  --radius-sm: 3px;
 }
 
-/* ---------------------------------------------------------------------------
-   LIGHT THEME (warm paper)
-   ------------------------------------------------------------------------ */
+/* Ink on paper (default) */
 :root {
-  --radius: 0.75rem;
-
-  /* The page sits a few points BELOW card white so panels read as raised.
-     At 0.973 the background was within 0.02 L of --card and every card
-     dissolved into the page — the dark theme hid this because there the card
-     is lighter than the background and separates for free. */
-  --background: oklch(0.952 0.008 84);
-  --foreground: oklch(0.205 0.012 62);
-  --surface: oklch(0.932 0.010 82);
-
-  --card: oklch(0.993 0.004 85);
-  --card-foreground: oklch(0.205 0.012 62);
-  --popover: oklch(0.995 0.004 85);
-  --popover-foreground: oklch(0.205 0.012 62);
-
-  --primary: oklch(0.54 0.155 48);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.935 0.009 80);
-  --secondary-foreground: oklch(0.25 0.012 62);
-  --muted: oklch(0.935 0.009 80);
-  --muted-foreground: oklch(0.478 0.015 66);
-  --accent: oklch(0.925 0.014 72);
-  --accent-foreground: oklch(0.25 0.012 62);
-  --destructive: oklch(0.552 0.19 26);
-
-  --border: oklch(0.858 0.012 78);
-  --input: oklch(0.858 0.012 78);
-  --ring: oklch(0.54 0.155 48 / 45%);
-
-  /* Darker than the dark-theme ember: on warm paper the L=0.575 version only
-     reached 4.31:1, just under the 4.5 body-text bar. L=0.54 gives 4.99:1 on
-     the page and 5.30:1 on cards. Reads as burnt orange in light mode. */
-  --ember: oklch(0.54 0.155 48);
-  /* Only used in display-size gradient text (3:1 bar); 0.68 gave 2.75:1. */
-  --ember-soft: oklch(0.64 0.12 62);
-  --jade: oklch(0.505 0.105 168);
-  --iris: oklch(0.512 0.142 288);
-
-  /* Canvas/visualization colors, as raw channels for rgb()/rgba() in JS. */
-  --viz-node: 176 82 32;
-  --viz-link: 176 82 32;
-
-  /* Background field opacities — the light theme needs a softer hand. */
-  --mesh-opacity: 0.5;
-  --grid-opacity: 0.055;
-  --grain-opacity: 0.035;
-  --shadow-color: 30 20 12;
-  /* Resting card elevation. Light mode needs it to separate surfaces; dark
-     mode gets that separation from lightness alone, and a shadow there just
-     reads as mud. */
-  --card-shadow: 0 1px 2px rgb(40 28 18 / 0.05), 0 10px 24px -14px rgb(40 28 18 / 0.16);
+  color-scheme: light;
+  --background: #f1efe8;
+  --card: #fbfaf6;
+  --secondary: #e4e1d7;
+  --foreground: #16181d;
+  --muted-foreground: #595b60;
+  --border: #c9c6bb;
+  --ember: #bf3f0a;
+  --iris: #1e3a9e;
+  --jade: #0f766e;
 }
 
-/* ---------------------------------------------------------------------------
-   DARK THEME (warm ink) — the default
-   ------------------------------------------------------------------------ */
+/* White line on slate */
 .dark {
-  --background: oklch(0.155 0.009 66);
-  --foreground: oklch(0.945 0.008 86);
-  --surface: oklch(0.185 0.010 66);
-
-  --card: oklch(0.194 0.011 66);
-  --card-foreground: oklch(0.945 0.008 86);
-  --popover: oklch(0.205 0.012 66);
-  --popover-foreground: oklch(0.945 0.008 86);
-
-  --primary: oklch(0.742 0.152 58);
-  --primary-foreground: oklch(0.175 0.022 58);
-  --secondary: oklch(0.245 0.013 66);
-  --secondary-foreground: oklch(0.94 0.008 86);
-  --muted: oklch(0.245 0.013 66);
-  --muted-foreground: oklch(0.702 0.014 76);
-  --accent: oklch(0.268 0.016 68);
-  --accent-foreground: oklch(0.95 0.008 86);
-  --destructive: oklch(0.664 0.19 24);
-
-  --border: oklch(0.302 0.013 66);
-  --input: oklch(0.318 0.014 66);
-  --ring: oklch(0.742 0.152 58 / 50%);
-
-  --ember: oklch(0.742 0.152 58);
-  --ember-soft: oklch(0.812 0.108 72);
-  --jade: oklch(0.762 0.115 168);
-  --iris: oklch(0.688 0.122 288);
-
-  --viz-node: 240 168 108;
-  --viz-link: 240 168 108;
-
-  --mesh-opacity: 1;
-  --grid-opacity: 0.09;
-  --grain-opacity: 0.055;
-  --shadow-color: 0 0 0;
-  --card-shadow: none;
+  color-scheme: dark;
+  --background: #262b36;
+  --card: #343b49;
+  --secondary: #404858;
+  --foreground: #f4f5f7;
+  --muted-foreground: #c0c6d2;
+  --border: #7f8aa0;
+  --ember: #ffa066;
+  --iris: #8cc4ff;
+  --jade: #7edcb2;
 }
 
-/* ---------------------------------------------------------------------------
-   BASE
-   ------------------------------------------------------------------------ */
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
 
   html {
     @apply font-sans;
     scroll-behavior: smooth;
-    /* Next 16 no longer overrides scroll-behavior on route transitions unless
-       this attribute is present on <html>. Without it, client-side navigation
-       to a case study page animates a long smooth scroll instead of landing
-       instantly at the top. See layout.tsx. */
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
-    font-variation-settings: "opsz" 32;
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
-    @apply font-display;
-    font-feature-settings: "ss03";
+  h1, h2 {
+    @apply font-display font-bold;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    @apply font-display font-semibold;
+    letter-spacing: -0.01em;
   }
 
   ::selection {
-    background-color: color-mix(in oklch, var(--ember) 30%, transparent);
-    color: var(--foreground);
+    background-color: var(--iris);
+    color: var(--background);
   }
 
   :focus-visible {
-    outline: 2px solid var(--ember);
+    outline: 2px solid var(--iris);
     outline-offset: 3px;
     border-radius: 2px;
-  }
-
-  /* Thin, theme-aware scrollbar. */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--border);
-    border-radius: 999px;
-    border: 3px solid var(--background);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--muted-foreground);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -233,164 +117,70 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
+      animation: none !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
 /* ---------------------------------------------------------------------------
-   KEYFRAMES
+   CONTROLS — one definition each, so hover states cannot drift apart
    ------------------------------------------------------------------------ */
-@keyframes aurora {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(4%, -6%, 0) scale(1.12);
-  }
-  66% {
-    transform: translate3d(-5%, 4%, 0) scale(0.94);
-  }
+@utility btn-ink {
+  @apply inline-flex min-h-11 items-center gap-2 rounded-sm border border-foreground bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:border-iris hover:bg-iris active:translate-y-px;
 }
-
-@keyframes drift {
-  from {
-    transform: translate3d(-3%, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(3%, -4%, 0) rotate(8deg);
-  }
+@utility btn-line {
+  @apply inline-flex min-h-11 items-center gap-2 rounded-sm border border-foreground px-5 text-sm font-semibold transition-colors hover:border-iris hover:bg-card hover:text-iris active:translate-y-px;
 }
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes caret {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
+@utility link-ink {
+  @apply underline decoration-1 underline-offset-4 transition-colors hover:text-iris hover:decoration-2;
 }
 
 /* ---------------------------------------------------------------------------
-   UTILITIES — the site's signature surface treatments
+   THE HERO DRAWING
    ------------------------------------------------------------------------ */
 
-/* Fine engineering grid, faded out toward the edges so it never reads as a
-   hard-edged rectangle sitting on top of the page. */
-@utility grid-field {
-  background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--foreground) 100%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 100%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  /* Per-instance override without !important: set --grid-field-opacity in a
-     style prop where a section needs a different weight. */
-  opacity: var(--grid-field-opacity, var(--grid-opacity));
-  mask-image: radial-gradient(ellipse 80% 65% at 50% 40%, #000 30%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 40%, #000 30%, transparent 78%);
-}
+/* The layers separate once on load, in well under five seconds. */
+.lab-layer { animation: lab-explode 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.lab-label { animation: lab-fade 0.5s 1s backwards; }
+@keyframes lab-explode { from { transform: translateY(var(--lift)); } }
+@keyframes lab-fade { from { opacity: 0; } }
 
-/* Procedural film grain. Keeps large flat gradients from banding and adds the
-   analog warmth the palette is going for. */
-@utility grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: var(--grain-opacity);
-}
+/* Hovering a project, in the list or in the drawing, raises its layer. */
+.lab-body { transition: transform 0.25s ease-out; }
+.lab-layer[data-hover] .lab-body { transform: translateY(-7px); }
 
-/* Grid whose cells are separated by hairlines instead of gaps.
-   `gap: 1px` over a border-coloured background lets the container show through,
-   giving crisp 1px rules with no doubled edges and no last-child exceptions.
-   Pair with `panel-cell` on the children; set columns and radius at the call
-   site. A CSS utility rather than a component because the call sites need it
-   on <dl>, <ul> and on motion elements alike. */
-@utility panel-grid {
-  display: grid;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
-  background-color: color-mix(in oklch, var(--border) 60%, transparent);
-}
+.lab-draw { stroke-dasharray: 1; animation: lab-draw 1.1s ease-in-out backwards; }
+@keyframes lab-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-@utility panel-cell {
-  background-color: color-mix(in oklch, var(--card) 50%, transparent);
-}
+.lab-dot { offset-distance: 100%; offset-rotate: 0deg; animation: lab-travel 1.1s ease-in-out backwards; }
+@keyframes lab-travel { from { offset-distance: 0%; } }
 
-/* Hairline top border that fades at both ends — used as a section divider. */
-@utility hairline {
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    var(--border) 15%,
-    var(--border) 85%,
-    transparent
-  );
-}
+.lab-pop { animation: lab-fade 0.25s 0.7s backwards; }
 
-/* Small uppercase mono label — the site's kicker/metadata treatment.
-   Deliberately sets no colour: Tailwind can't guarantee source order between
-   a colour baked in here and a `text-*` utility on the same element, which is
-   why call sites previously needed `!text-…` to win. Always pair it with an
-   explicit colour, e.g. `class="label text-muted-foreground"`. */
-@utility label {
-  @apply font-mono text-[0.6875rem] uppercase tracking-[0.18em];
-}
+/* ---------------------------------------------------------------------------
+   SCROLL — tied to the scroll position by the browser, no JavaScript.
+   Browsers without support simply show the finished lines.
+   ------------------------------------------------------------------------ */
+.read-progress { display: none; }
 
-/* Ember gradient text for the one or two phrases that carry the most weight. */
-@utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--foreground) 0%,
-    var(--foreground) 25%,
-    var(--ember) 60%,
-    var(--ember-soft) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Needs pathLength={1} on the path. */
+    .draw-in {
+      stroke-dasharray: 1;
+      animation: lab-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+    .read-progress {
+      display: block;
+      transform-origin: left;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
 }
+@keyframes read-progress { from { transform: scaleX(0); } }
 
-/* Resting elevation for card surfaces — a no-op in dark mode by design. */
-@utility card-raise {
-  box-shadow: var(--card-shadow);
-}
-
-/* Card lift shadow tuned to the warm palette (neutral shadows look muddy here). */
-@utility shadow-warm {
-  box-shadow:
-    0 1px 2px rgb(var(--shadow-color) / 0.06),
-    0 8px 24px -12px rgb(var(--shadow-color) / 0.18),
-    0 24px 48px -24px rgb(var(--shadow-color) / 0.22);
-}
+.menu-in { animation: lab-fade 0.2s ease-out; }

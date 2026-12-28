@@ -10,15 +10,11 @@ export const site = {
   shortName: "AP",
   role: "AI/ML Engineer",
 
-  /** Rotating phrases in the hero. 3–5 works best. */
-  roles: [
-    "multi-agent systems",
-    "MCP tool servers",
-    "clinical data platforms",
-    "LLM guardrails",
-  ],
+  /** The hero headline and the line under it. Keep the headline to one idea. */
+  headline: "I build AI systems, from raw data to safe answers.",
+  intro: "Data pipelines, tool servers, agents and guardrails for regulated clinical data.",
 
-  /** The positioning statement — the most important sentence on the site. */
+  /** The full positioning statement, used in search and link previews. */
   positioning:
     "I build multi-agent LLM systems for regulated clinical data, where a confidently wrong answer is a compliance problem rather than a bad demo. I led the teams behind a no-code agent builder on Google ADK and an MCP hub of 50+ servers and 700+ tools, and built the guardrails that decide what the system refuses to do.",
 
@@ -26,8 +22,7 @@ export const site = {
   tagline: "Multi-agent LLM systems for regulated clinical data.",
 
   location: "Pune, India",
-  /** Shown in the hero pill and beside the contact section's status dot.
-   *  Keep it short — long text crowds the pill on narrow screens. */
+  /** Shown in the hero and in the contact title block. Keep it short. */
   availability: "Open to AI/ML engineering roles",
 
   email: "abhishekpawar7218@gmail.com",
@@ -43,11 +38,3 @@ export const site = {
   /** Canonical URL — used for metadata + Open Graph. No trailing slash. */
   url: "https://portfolio-indol-rho-94.vercel.app",
 } as const;
-
-/** Headline stats in the hero. Every one of these is verifiable from work
- *  you've actually shipped — keep it that way. */
-export const heroStats = [
-  { value: "50+", label: "MCP servers in the hub I led" },
-  { value: "700+", label: "Tools exposed to agents" },
-  { value: "15+", label: "Applications kept in sync" },
-] as const;

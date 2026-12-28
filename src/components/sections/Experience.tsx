@@ -1,207 +1,102 @@
-"use client";
-
-import { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, BadgeCheck, GraduationCap } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import Container from "@/components/ui/Container";
-import Reveal, { RevealItem } from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Tag from "@/components/ui/Tag";
 import { certifications, education, experience } from "@/data/experience";
-import { cn } from "@/lib/utils";
+import type { ExperienceItem } from "@/types";
+
+/** A bullet with a `lead` opens a project; the ones after it continue it. */
+function byProject(points: ExperienceItem["points"]) {
+  const groups: { lead?: string; texts: string[] }[] = [];
+  for (const { lead, text } of points) {
+    if (lead || !groups.length) groups.push({ lead, texts: [text] });
+    else groups[groups.length - 1].texts.push(text);
+  }
+  return groups;
+}
 
 /**
- * Vertical timeline. The spine is a static hairline with a coloured overlay
- * whose scaleY is bound to scroll progress, so the line appears to draw itself
- * as you read down the section.
- *
- * Roles and education live in src/data/experience.ts.
+ * Work history as a drawing's revision table: newest revision on top, lettered
+ * from the oldest. Roles and education live in src/data/experience.ts.
  */
 export default function Experience() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.75", "end 0.55"],
-  });
-  const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
-
   return (
-    <section id="experience" className="relative scroll-mt-24 py-24 sm:py-32">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-surface/40" />
-      <div aria-hidden className="hairline absolute inset-x-0 top-0 h-px" />
-
+    <section id="experience" className="py-14 sm:py-20">
       <Container size="wide">
         <SectionHeading
-          index="04"
-          kicker="Experience"
           title="Where I've been putting agents into production."
-          description="Short, but dense — an internship that became a platform, and a clinical-data role I started before I graduated."
+          description="Short, but dense: an internship that became a platform, and a clinical-data role I started before I graduated."
         />
 
-        <div ref={containerRef} className="relative mt-14">
-          {/* --- Spine ---------------------------------------------------- */}
-          <div
-            aria-hidden
-            className="absolute bottom-0 left-[7px] top-2 w-px bg-border sm:left-[calc(11rem+7px)]"
-          />
-          <motion.div
-            aria-hidden
-            className="absolute bottom-0 left-[7px] top-2 w-px origin-top bg-gradient-to-b from-ember via-ember/60 to-transparent sm:left-[calc(11rem+7px)]"
-            style={{ scaleY: lineScale }}
-          />
-
-          <ol className="flex flex-col gap-12 sm:gap-14">
-            {experience.map((item) => (
-              <Reveal as="li" key={`${item.company}-${item.period}`} className="relative">
-                <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-                  {/* --- Period rail (desktop) -------------------------- */}
-                  <div className="hidden w-44 shrink-0 pt-0.5 text-right sm:block">
-                    <p className="font-mono text-xs text-muted-foreground">{item.period}</p>
-                    <p className="mt-1 font-mono text-[0.7rem] text-muted-foreground">
-                      {item.location}
-                    </p>
-                  </div>
-
-                  {/* --- Marker ----------------------------------------- */}
-                  <div className="absolute left-0 top-1.5 sm:left-[11rem]">
-                    <span className="relative grid size-[15px] place-items-center">
-                      {item.current && (
-                        <span className="absolute size-[15px] rounded-full bg-ember/40 animate-pulse-ring" />
-                      )}
-                      <span
-                        className={cn(
-                          "size-[9px] rounded-full ring-4 ring-background",
-                          item.current ? "bg-ember" : "bg-border",
-                        )}
-                      />
-                    </span>
-                  </div>
-
-                  {/* --- Body ------------------------------------------- */}
-                  <div className="min-w-0 flex-1 pl-7 sm:pl-8">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
-                        {item.role}
-                      </h3>
-                      {item.current && (
-                        <span className="rounded-full border border-jade/30 bg-jade/10 px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-jade">
-                          Current
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-1 text-sm">
-                      <span className="font-medium text-ember">{item.company}</span>
-                      <span className="text-muted-foreground"> · {item.companyNote}</span>
-                    </p>
-
-                    {/* Period/location inline on mobile, where the rail is hidden */}
-                    <p className="mt-2 font-mono text-xs text-muted-foreground sm:hidden">
-                      {item.period} · {item.location}
-                    </p>
-
-                    <ul className="mt-4 flex flex-col gap-2.5">
-                      {item.points.map((point) => (
-                        <li key={point.text} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
-                          <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ember/60" />
-                          <span className="text-pretty">
-                            {point.lead && (
-                              <strong className="font-semibold text-foreground">{point.lead}: </strong>
-                            )}
-                            {point.text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {item.stack.map((tech) => (
-                        <Tag key={tech} size="sm">
-                          {tech}
-                        </Tag>
-                      ))}
-                    </div>
-                  </div>
+        <ol className="mt-12 border border-foreground bg-card">
+          {experience.map((item, i) => (
+            <li key={`${item.company}-${item.period}`} className="grid border-b border-foreground last:border-b-0 lg:grid-cols-12">
+              <div className="flex gap-5 border-b border-border p-5 sm:p-7 lg:col-span-3 lg:flex-col lg:border-b-0 lg:border-r lg:border-foreground">
+                <p className="shrink-0 leading-none">
+                  <span className="block text-sm text-muted-foreground">Revision</span>
+                  <span className="mt-1 block text-5xl font-bold">{String.fromCharCode(64 + experience.length - i)}</span>
+                </p>
+                <div className="text-sm leading-relaxed">
+                  <p className="font-semibold">{item.period}</p>
+                  <p className="text-muted-foreground">{item.location}</p>
+                  {item.current && <p className="mt-1 font-semibold text-jade">Current role</p>}
                 </div>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
+              </div>
 
-        {/* --- Education ------------------------------------------------- */}
-        {education.length > 0 && (
-          <Reveal
-            stagger={0.1}
-            className={cn(
-              "panel-grid mt-16 rounded-xl",
-              // A single entry in a 2-col grid leaves a dead empty cell.
-              education.length > 1 && "sm:grid-cols-2",
-            )}
-          >
+              <div className="p-5 sm:p-7 lg:col-span-9">
+                <h3 className="text-2xl font-bold tracking-tight">{item.role}</h3>
+                <p className="mt-1">
+                  <span className="font-semibold">{item.company}</span>
+                  <span className="text-muted-foreground">, {item.companyNote}</span>
+                </p>
+                <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
+                  {byProject(item.points).map((group) => (
+                    <div key={group.texts[0]} className={group.lead ? undefined : "grid gap-x-10 md:col-span-2 md:grid-cols-2"}>
+                      {group.lead && <h4 className="font-semibold">{group.lead}</h4>}
+                      {group.texts.map((text) => (
+                        <p key={text} className="mt-1.5 text-pretty leading-relaxed text-muted-foreground">{text}</p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-6 border-t border-border pt-3 text-sm leading-relaxed">{item.stack.join(", ")}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-14 grid gap-x-8 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h3 className="border-b-2 border-foreground pb-2 text-xl font-bold tracking-tight">Education</h3>
             {education.map((item) => (
-              <RevealItem key={item.degree} className="panel-cell p-5">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md border border-iris/30 bg-iris/10 text-iris">
-                    <GraduationCap className="size-3.5" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-sm font-semibold tracking-tight">{item.degree}</h3>
-                    <p className="mt-0.5 text-sm text-muted-foreground">{item.school}</p>
-                    <p className="mt-1.5 font-mono text-[0.7rem] text-muted-foreground">
-                      {/* `note` is optional — don't render a dangling separator. */}
-                      {[item.period, item.note].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                </div>
-              </RevealItem>
+              <div key={item.degree} className="py-4">
+                <h4 className="font-semibold">{item.degree}</h4>
+                <p className="mt-1 text-muted-foreground">{item.school}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{[item.period, item.note].filter(Boolean).join(" · ")}</p>
+              </div>
             ))}
-          </Reveal>
-        )}
-
-        {/* --- Certifications -------------------------------------------- */}
-        {certifications.length > 0 && (
-          <div className="mt-10">
-            <p className="label mb-4 text-muted-foreground">Certifications</p>
-            <Reveal
-              stagger={0.08}
-              className={cn(
-                "panel-grid rounded-xl",
-                certifications.length > 1 && "sm:grid-cols-2",
-              )}
-            >
-              {certifications.map((cert) => (
-                <RevealItem key={cert.name}>
-                  <a
-                    href={cert.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="panel-cell group flex h-full items-start gap-3 p-5 transition-colors duration-300 hover:bg-card"
-                  >
-                    <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md border border-ember/30 bg-ember/10 text-ember">
-                      <BadgeCheck className="size-3.5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-start gap-2">
-                        <span className="font-display text-sm font-semibold tracking-tight transition-colors duration-300 group-hover:text-ember">
-                          {cert.name}
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden
-                          className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ember"
-                        />
-                      </span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">
-                        {cert.issuer}
-                      </span>
-                    </span>
-                  </a>
-                </RevealItem>
-              ))}
-            </Reveal>
           </div>
-        )}
+
+          {certifications.length > 0 && (
+            <div className="lg:col-span-7">
+              <h3 className="border-b-2 border-foreground pb-2 text-xl font-bold tracking-tight">Certifications</h3>
+              <ul>
+                {certifications.map((cert) => (
+                  <li key={cert.name} className="border-b border-border">
+                    <a href={cert.href} target="_blank" rel="noreferrer noopener"
+                      className="group flex items-center justify-between gap-4 py-3 transition-colors hover:bg-card hover:text-iris">
+                      <span>
+                        <span className="block font-semibold underline-offset-4 group-hover:underline">{cert.name}</span>
+                        <span className="block text-sm text-muted-foreground">{cert.issuer}</span>
+                      </span>
+                      <ArrowUpRight aria-hidden className="size-5 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </Container>
     </section>
   );

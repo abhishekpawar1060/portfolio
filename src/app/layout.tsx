@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, B612_Mono } from "next/font/google";
 
 import "./globals.css";
 
@@ -8,28 +8,19 @@ import Footer from "@/components/layout/Footer";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import { site } from "@/data/site";
 
-/* ----------------------------------------------------------------------------
-   TYPE PAIRING
-   Space Grotesk (display)  — geometric with odd details; carries the headlines
-   Inter (body)             — quiet, high legibility at small sizes
-   JetBrains Mono (mono)    — used as a design element for labels and metrics
-   Swap any of these for your own; only these three declarations change.
-   ------------------------------------------------------------------------- */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+/* Archivo carries everything; its width axis lets headings run wide.
+   B612 Mono is for measurements and prompts only. See globals.css. */
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const b612Mono = B612_Mono({
+  variable: "--font-b612-mono",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -69,10 +60,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f4ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#171512" },
-  ],
+  // The theme is a site setting, not the OS one, so this follows the default.
+  themeColor: "#f1efe8",
 };
 
 export default function RootLayout({
@@ -88,13 +77,13 @@ export default function RootLayout({
       // `scroll-behavior: smooth` makes navigating to a case study animate a
       // long scroll instead of landing at the top.
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${b612Mono.variable}`}
     >
       <body id="top" className="min-h-svh bg-background text-foreground">
         <ThemeProvider>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ember focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-iris focus:px-4 focus:py-2 focus:text-sm focus:text-background"
           >
             Skip to content
           </a>

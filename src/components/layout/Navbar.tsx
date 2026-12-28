@@ -3,13 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-} from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 import { navLinks } from "@/data/navigation";
@@ -28,10 +21,12 @@ export default function Navbar() {
   const [spied, setSpied] = useState<string>("");
   const active = isHome ? spied : "";
 
-  const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
-
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 24));
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   /* Scroll-spy. Watches the middle band of the viewport so a section counts as
      "active" when it's actually being read, not when its top edge grazes the
@@ -82,142 +77,85 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+      <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled
-            ? "border-b border-border/60 bg-background/70 backdrop-blur-xl"
-            : "border-b border-transparent",
+          "fixed inset-x-0 top-0 z-50 border-b transition-colors",
+          scrolled || menuOpen ? "border-foreground bg-background" : "border-transparent",
         )}
       >
-        <nav
-          className={cn(
-            "mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 transition-all duration-500 sm:px-8 lg:px-12",
-            scrolled ? "h-14" : "h-20",
-          )}
-        >
-          {/* --- Mark ---------------------------------------------------- */}
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
           <Link href="/" className="group flex items-center gap-3" onClick={() => setMenuOpen(false)}>
-            <span className="relative grid size-8 shrink-0 place-items-center rounded-md border border-ember/30 bg-ember/10 font-mono text-[0.7rem] font-semibold text-ember">
-              {/* Initials mark — swap for a logo/SVG if you prefer */}
+            <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-foreground bg-card text-sm font-bold transition-colors group-hover:border-iris group-hover:text-iris">
               {site.shortName}
-              <span className="absolute inset-0 rounded-md border border-ember/40 opacity-0 animate-pulse-ring group-hover:opacity-100" />
             </span>
-            <span className="hidden flex-col leading-none sm:flex">
-              <span className="font-display text-sm font-semibold tracking-tight">{site.name}</span>
-              <span className="mt-1 font-mono text-[0.7rem] text-muted-foreground">{site.role}</span>
+            {/* Hidden on very small screens so the mark has room to breathe */}
+            <span className="hidden flex-col leading-tight sm:flex">
+              <span className="text-sm font-semibold transition-colors group-hover:text-iris">{site.name}</span>
+              <span className="text-xs text-muted-foreground">{site.role}</span>
             </span>
           </Link>
 
-          {/* --- Desktop links. From lg: on tablets they crowd out the name. */}
-          <ul className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((link) => {
-              const isActive = active === link.id;
-              return (
-                <li key={link.id}>
-                  <Link
-                    href={link.href}
-                    className={cn(
-                      "relative block rounded-md px-3 py-2 text-sm transition-colors duration-300",
-                      isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 -z-10 rounded-md border border-ember/30 bg-ember/10"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
+          {/* From lg: on tablets the links crowd out the name. */}
+          <ul className="hidden items-center gap-6 lg:flex">
+            {navLinks.map((link) => (
+              <li key={link.id}>
+                <Link
+                  href={link.href}
+                  aria-current={active === link.id ? "true" : undefined}
+                  className={cn(
+                    "block border-b-2 py-2 text-sm transition-colors hover:border-iris hover:text-iris",
+                    active === link.id ? "border-foreground font-semibold" : "border-transparent text-muted-foreground",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
 
-          {/* --- Actions -------------------------------------------------- */}
           <div className="flex items-center gap-2">
             <ThemeToggle />
-
-            <Link
-              href="/#contact"
-              className="hidden rounded-lg border border-ember/30 bg-ember/10 px-4 py-2 text-sm font-medium text-ember transition-colors duration-300 hover:border-ember/40 hover:bg-ember/20 sm:block"
-            >
+            <Link href="/#contact" className="btn-line hidden min-h-9 px-4 sm:inline-flex">
               Get in touch
             </Link>
-
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="grid size-9 place-items-center rounded-lg border border-border/70 bg-card/50 text-muted-foreground backdrop-blur transition-colors hover:text-foreground lg:hidden"
+              className="grid size-9 place-items-center rounded-sm border border-foreground transition-colors hover:border-iris hover:bg-card hover:text-iris lg:hidden"
             >
               {menuOpen ? <X className="size-[17px]" /> : <Menu className="size-[17px]" />}
             </button>
           </div>
         </nav>
+        <div aria-hidden className="read-progress absolute inset-x-0 -bottom-0.5 h-[3px] bg-iris" />
+      </header>
 
-        {/* --- Reading progress ------------------------------------------- */}
-        <motion.div
-          aria-hidden
-          className="h-px origin-left bg-gradient-to-r from-ember via-ember-soft to-transparent"
-          style={{ scaleX: progress, opacity: scrolled ? 1 : 0 }}
-        />
-      </motion.header>
-
-      {/* --- Mobile menu ------------------------------------------------- */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-xl lg:hidden"
-          >
-            {/* min-h-full centres the list when it fits and lets it scroll when
-                it doesn't (phones held sideways); pt clears the header. */}
-            <div className="flex min-h-full flex-col justify-center px-8 pb-10 pt-24">
-              <ul className="flex flex-col gap-1">
-                {navLinks.map((link, i) => (
-                  <motion.li
-                    key={link.id}
-                    initial={{ opacity: 0, x: -24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.06 * i + 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      {menuOpen && (
+        <div className="menu-in fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background lg:hidden">
+          {/* min-h-full centres the list when it fits and lets it scroll when
+              it doesn't (phones held sideways); pt clears the header. */}
+          <div className="flex min-h-full flex-col justify-center px-8 pb-10 pt-24">
+            <ul>
+              {navLinks.map((link) => (
+                <li key={link.id}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block border-b border-foreground py-4 text-3xl font-semibold tracking-tight transition-colors hover:text-iris"
                   >
-                    <Link
-                      href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-baseline gap-4 border-b border-border/60 py-4 transition-colors hover:text-ember"
-                    >
-                      <span className="font-mono text-xs text-ember">{link.index}</span>
-                      <span className="font-display text-3xl font-medium tracking-tight">
-                        {link.label}
-                      </span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-
-              <motion.a
-                href={`mailto:${site.email}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.4 }}
-                className="mt-10 font-mono text-sm text-muted-foreground"
-              >
-                {site.email}
-              </motion.a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <a href={`mailto:${site.email}`} className="link-ink mt-8 w-fit">
+              {site.email}
+            </a>
+          </div>
+        </div>
+      )}
     </>
   );
 }

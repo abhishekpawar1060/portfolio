@@ -1,205 +1,177 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-// useReducedMotion is used ONLY inside an effect here (to pause the rotating
-// headline). Never use it to change rendered output — see ThemeProvider.
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Layers, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 
 import Container from "@/components/ui/Container";
-import Magnetic from "@/components/ui/Magnetic";
-import SocialLinks from "@/components/ui/SocialLinks";
-import Backdrop from "@/components/visuals/Backdrop";
-import ParticleField from "@/components/visuals/ParticleField";
-import { site, heroStats } from "@/data/site";
+import { site } from "@/data/site";
+import { cn } from "@/lib/utils";
+import SystemDrawing from "@/components/drawing/SystemDrawing";
+import { PLATES, PROJECTS, PROJECT_IDS } from "@/components/drawing/drawing";
+import type { ProjectId } from "@/components/drawing/drawing";
 
-const ROTATE_MS = 2600;
+const STEP_MS = 1900;
+const control =
+  "inline-flex min-h-10 items-center gap-1.5 rounded-sm px-2.5 text-sm transition-colors hover:bg-secondary hover:text-iris active:translate-y-px disabled:pointer-events-none disabled:opacity-45";
 
 export default function Hero() {
-  const reduced = useReducedMotion();
-  const [roleIndex, setRoleIndex] = useState(0);
+  /* Opens on the overview: all the work at once, and nothing moves until asked. */
+  const [id, setId] = useState<ProjectId | null>(null);
+  const [hovered, setHovered] = useState<ProjectId | null>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [run, setRun] = useState(0);
 
-  /* Cycles the rotating phrase in the headline. Pauses entirely under
-     reduced-motion, which leaves the first phrase visible. */
+  const show = id && PROJECTS[id];
+  const last = show ? show.steps.length - 1 : 0;
+  const step = show?.steps[index];
+  const running = playing && index < last;
+
   useEffect(() => {
-    if (reduced) return;
-    const id = setInterval(
-      () => setRoleIndex((i) => (i + 1) % site.roles.length),
-      ROTATE_MS,
-    );
-    return () => clearInterval(id);
-  }, [reduced]);
+    if (!running) return;
+    const t = setTimeout(() => setIndex((i) => i + 1), STEP_MS);
+    return () => clearTimeout(t);
+  }, [running, index]);
 
-  const headline = "I build";
+  function start(next: ProjectId) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setId(next);
+    setRun((r) => r + 1);
+    setIndex(still ? PROJECTS[next].steps.length - 1 : 0);
+    setPlaying(!still);
+  }
 
   return (
-    <section
-      className="relative flex min-h-[100svh] items-center overflow-hidden pb-20 pt-32 sm:pt-36"
-    >
-      <Backdrop variant="hero" />
-      <ParticleField className="pointer-events-none absolute inset-0 -z-10 size-full opacity-70" />
-
-      <Container size="wide" className="relative">
-        <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
-          {/* ------------------------------------------------ Left: headline */}
-          <div className="lg:col-span-8">
-            {/* Availability pill — edit or remove in data/site.ts */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-border/70 bg-card/50 py-1.5 pl-2 pr-4 backdrop-blur"
-            >
-              <span className="relative grid size-4 place-items-center">
-                <span className="absolute size-2 rounded-full bg-jade/60 animate-pulse-ring" />
-                <span className="size-1.5 rounded-full bg-jade" />
-              </span>
-              <span className="font-mono text-[0.7rem] tracking-tight text-muted-foreground">
-                {site.availability}
-              </span>
-            </motion.div>
-
-            {/* Headline. Word-by-word rise — the classic reveal, but the second
-                line swaps its tail phrase on a timer so the hero keeps moving
-                without anything spinning or bouncing. */}
-            {/* The rotating phrase must fit on one line: its box is one line tall
-                and clips the rest. These sizes fit the longest phrase in
-                data/site.ts from 320px up — recheck them if you add a longer one. */}
-            <h1 className="mt-8 font-display text-[min(8.8vw,4.75rem)] font-semibold lg:text-[clamp(3.75rem,6vw,4.75rem)] leading-[0.95] tracking-[-0.045em]">
-              <span className="sr-only">
-                {headline} {site.roles.join(", ")}
-              </span>
-
-              <span aria-hidden className="block">
-                {headline.split(" ").map((word, i) => (
-                  <motion.span
-                    key={word + i}
-                    className="mr-[0.25em] inline-block"
-                    initial={{ opacity: 0, y: "0.5em", filter: "blur(6px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{
-                      duration: 0.85,
-                      delay: 0.15 + i * 0.07,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    {word}
-                  </motion.span>
-                ))}
-              </span>
-
-              <span aria-hidden className="relative mt-1 block h-[1.25em] overflow-hidden">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={site.roles[roleIndex]}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                    className="text-gradient absolute left-0 block whitespace-nowrap pb-[0.2em]"
-                  >
-                    {site.roles[roleIndex]}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
+    <section className="overflow-hidden pb-6 pt-28 lg:pt-24 short:pt-18">
+      <Container size="wide">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5 lg:pt-3">
+            <h1 className="text-[clamp(2.3rem,3.7vw,3.4rem)] leading-[1.03] short:text-[2.7rem]">
+              {site.headline}
             </h1>
-
-            {/* Positioning statement — data/site.ts */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-9 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
-              {site.positioning}
-            </motion.p>
-
-            {/* Actions */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-10 flex flex-wrap items-center gap-3"
-            >
-              <Magnetic strength={0.22}>
-                <Link
-                  href="/#work"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-3 text-sm font-medium text-background transition-colors duration-300 hover:bg-ember hover:text-primary-foreground"
-                >
-                  View selected work
-                  <ArrowDownRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-                </Link>
-              </Magnetic>
-
-              <Magnetic strength={0.22}>
-                <a
-                  /* Résumé path is set in data/site.ts */
-                  href={site.resume}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card/50 px-5 py-3 text-sm font-medium backdrop-blur transition-colors duration-300 hover:border-ember/40 hover:text-ember"
-                >
-                  Résumé
-                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
-              </Magnetic>
-
-              <SocialLinks className="ml-1" />
-            </motion.div>
-          </div>
-
-          {/* ------------------------------------------------- Right: stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col justify-end gap-6 lg:col-span-4 lg:items-end"
-          >
-            <div className="flex items-center gap-2 text-muted-foreground lg:justify-end">
-              <MapPin className="size-3.5" />
-              <span className="font-mono text-xs">{site.location}</span>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground short:mt-3 short:text-base">
+              {site.intro} {site.availability}.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 short:mt-4">
+              <Link href="/#work" className="btn-ink">
+                View selected work <ArrowDownRight className="size-4" />
+              </Link>
+              <a href={site.resume} target="_blank" rel="noreferrer noopener" className="btn-line">
+                Résumé <ArrowUpRight className="size-4" />
+              </a>
             </div>
 
-            {/* Stat strip — data/site.ts */}
-            <dl className="panel-grid w-full grid-cols-3 rounded-xl lg:max-w-xs lg:grid-cols-1">
-              {heroStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="panel-cell flex flex-col gap-1 p-4 backdrop-blur transition-colors duration-300 hover:bg-card lg:flex-row lg:items-baseline lg:justify-between lg:gap-3"
-                >
-                  <dt className="order-2 text-[0.7rem] leading-tight text-muted-foreground lg:order-1 lg:text-xs">
-                    {stat.label}
-                  </dt>
-                  <dd className="order-1 font-display text-xl font-semibold tabular-nums tracking-tight lg:order-2 lg:text-2xl">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </motion.div>
+            <div className="mt-8 border-t-2 border-foreground pt-4 short:mt-5 short:pt-3">
+              <h2 className="text-base font-semibold">Four projects, one stack</h2>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 short:mt-2">
+                {PROJECT_IDS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={id === key}
+                    onClick={() => start(key)}
+                    onPointerEnter={() => setHovered(key)}
+                    onPointerLeave={() => setHovered(null)}
+                    className={cn(
+                      "rounded-sm border px-3.5 py-2.5 text-left short:py-1.5 transition-colors active:translate-y-px",
+                      id === key
+                        ? "border-foreground bg-foreground text-background hover:border-iris hover:bg-iris"
+                        : "border-foreground bg-card hover:border-iris hover:bg-secondary hover:text-iris",
+                    )}
+                  >
+                    <span className="block text-sm font-semibold">{PROJECTS[key].name}</span>
+                    <span className="mt-0.5 block text-[0.8rem]">{PROJECTS[key].fact}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4 lg:min-h-[11.5rem] short:mt-3">
+                {show && step ? (
+                  <>
+                    <p className="font-mono text-sm">Try: {show.prompt}</p>
+                    <p aria-live="polite" className={cn("mt-2 min-h-[3.3em] leading-relaxed",
+                      step.tone === "decide" ? "text-ember" : step.tone === "done" ? "text-jade" : "text-foreground")}>
+                      {step.text}
+                    </p>
+                    <div className="-ml-2.5 mt-1 flex flex-wrap items-center gap-x-1">
+                      <button type="button" className={control} disabled={index === last} onClick={() => setPlaying(!playing)}>
+                        {running ? <Pause className="size-4" /> : <Play className="size-4" />}
+                        {running ? "Pause" : "Play"}
+                      </button>
+                      <button type="button" className={control} disabled={index === last}
+                        onClick={() => { setPlaying(false); setIndex(index + 1); }}>
+                        <SkipForward className="size-4" /> Step
+                      </button>
+                      <button type="button" className={control} onClick={() => start(id)}>
+                        <RotateCcw className="size-4" /> Replay
+                      </button>
+                      <button type="button" className={control} onClick={() => { setId(null); setPlaying(false); }}>
+                        <Layers className="size-4" /> Show all
+                      </button>
+                    </div>
+                    <Link href={`/projects/${show.slug}`} className="link-ink mt-1 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold">
+                      Read the case study <ArrowRight className="size-4" />
+                    </Link>
+                  </>
+                ) : (
+                  <p className="max-w-md leading-relaxed text-muted-foreground">
+                    {hovered
+                      ? PROJECTS[hovered].summary
+                      : "Pick a project, or click its layer in the drawing. Each one replays a decision I had to get right."}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <figure className="lg:col-span-7">
+            <div className="overflow-hidden">
+              <SystemDrawing
+                selected={id} hovered={hovered} index={index} runKey={`${id}-${run}`}
+                onSelect={start} onHover={setHovered}
+                label={`Exploded drawing of my work in layers. From the top: applications, clinical data review, agent builder, MCP hub with its tools, and the clinical data platform.${step ? ` Current step: ${step.text}` : ""}`}
+              />
+            </div>
+            {show && <PhoneSteps id={id} index={index} />}
+            <figcaption className="mt-3 text-sm text-muted-foreground">
+              My four main projects, drawn as one stack. The layout is schematic, and the replays use invented data.
+            </figcaption>
+          </figure>
         </div>
       </Container>
-
-      {/* Scroll cue */}
-      <motion.div
-        aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-        className="pointer-events-none absolute inset-x-0 bottom-6 hidden justify-center sm:flex"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <span className="label text-muted-foreground">Scroll</span>
-          <span className="relative h-10 w-px overflow-hidden bg-border">
-            <motion.span
-              className="absolute inset-x-0 top-0 h-4 bg-ember"
-              animate={{ y: ["-100%", "260%"] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </span>
-        </div>
-      </motion.div>
     </section>
+  );
+}
+
+/** Phones hide the labels on the drawing, so the steps are listed below it. */
+function PhoneSteps({ id, index }: { id: ProjectId; index: number }) {
+  const { steps } = PROJECTS[id];
+  const done = steps[index].tone === "done";
+  return (
+    <ol className="mt-4 md:hidden">
+      {steps.map((s, i) => {
+        const reached = i <= index;
+        const colour = !reached ? "var(--muted-foreground)"
+          : s.tone === "decide" ? "var(--ember)"
+          : done ? "var(--jade)"
+          : s.tone === "fail" ? "var(--foreground)" : "var(--iris)";
+        return (
+          <li key={s.note} className="relative flex gap-4 pb-5 last:pb-0" style={{ color: colour }}>
+            {i < steps.length - 1 && (
+              <span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)]"
+                style={{ borderLeft: i < index ? "3px solid currentColor" : "2px dashed var(--muted-foreground)" }} />
+            )}
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center border-2 border-current bg-card font-bold leading-none">
+              {!reached ? "" : s.cross ? "×" : <span className="size-3 bg-current" />}
+            </span>
+            <span>
+              <span className="block font-semibold leading-7 text-foreground">{PLATES[s.stage].name}</span>
+              <span className="block text-sm">{s.note}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

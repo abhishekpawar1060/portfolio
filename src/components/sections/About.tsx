@@ -1,10 +1,7 @@
 import Image from "next/image";
-import { Terminal } from "lucide-react";
 
 import Container from "@/components/ui/Container";
-import Reveal, { RevealItem } from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Tag from "@/components/ui/Tag";
 import { site } from "@/data/site";
 
 const bio = [
@@ -42,114 +39,54 @@ const quickStack = [
 
 export default function About() {
   return (
-    <section id="about" className="relative scroll-mt-24 py-24 sm:py-32">
-      {/* Section-level tint so the page doesn't read as one flat colour */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-surface/40" />
-      <div aria-hidden className="hairline absolute inset-x-0 top-0 h-px" />
-
+    <section id="about" className="py-14 sm:py-20">
       <Container size="wide">
         <SectionHeading
-          index="02"
-          kicker="About"
           title="Plausible text is the easy part."
           description="The rest is guardrails, retries and knowing what the system should refuse to do."
         />
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* ------------------------------------------------------ Portrait */}
-          <Reveal direction="right" className="lg:col-span-4">
-            <div className="lg:sticky lg:top-28">
-              {/* /public/portrait.png is a background-removed cutout, so the
-                  layers below show *through* it: grid, then glow, then the
-                  subject on top. Swap the file to change the photo — but keep
-                  it a transparent PNG or the treatment collapses. */}
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-card/50">
-                <div
-                  aria-hidden
-                  className="grid-field absolute inset-0"
-                  style={{ "--grid-field-opacity": 0.14 } as React.CSSProperties}
-                />
-                {/* Glow sits BEHIND the subject — a wash on top would tint
-                    his face and look like a filter. */}
-                <div
-                  aria-hidden
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "radial-gradient(75% 55% at 50% 42%, color-mix(in oklch, var(--ember) 34%, transparent), transparent 70%)",
-                  }}
-                />
-                <Image
-                  src="/portrait.png"
-                  alt={`${site.name}, ${site.role}`}
-                  fill
-                  sizes="(min-width: 1024px) 22rem, 100vw"
-                  priority
-                  className="object-cover object-top"
-                />
-                {/* Grounds the cutout so it doesn't float — the subject fades
-                    into the frame rather than ending on a hard cut. */}
-                <div
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-card to-transparent"
-                />
-                {/* Corner registration marks — instrument-panel detail */}
-                {["left-3 top-3", "right-3 top-3", "left-3 bottom-3", "right-3 bottom-3"].map((pos) => (
-                  <span
-                    key={pos}
-                    aria-hidden
-                    className={`absolute ${pos} size-2 border border-ember/40`}
-                  />
-                ))}
-              </div>
-
-              {/* Caption strip */}
-              <div className="mt-3 flex items-center justify-between gap-3 font-mono text-[0.7rem] text-muted-foreground">
-                <span>{site.name}</span>
-                <span>{site.location}</span>
-              </div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* A passport print fixed to the sheet. The frame stays white in both
+              themes, to match the photo's own background. The file is 325px
+              wide, so don't show it much larger than this or it turns soft. */}
+          <figure className="w-[15rem] lg:col-span-4 lg:w-[17rem]">
+            <div className="border border-foreground bg-white p-3">
+              <Image
+                src="/profile.jpg"
+                alt={`Portrait of ${site.name}`}
+                width={325}
+                height={354}
+                sizes="17rem"
+                className="h-auto w-full"
+              />
             </div>
-          </Reveal>
+            <figcaption className="mt-3">
+              <span className="block font-semibold">{site.name}</span>
+              <span className="block text-sm text-muted-foreground">{site.role}, {site.location}</span>
+            </figcaption>
+          </figure>
 
-          {/* ----------------------------------------------------------- Bio */}
           <div className="lg:col-span-8">
-            <Reveal stagger={0.1}>
+            <div className="flex max-w-prose flex-col gap-5 text-pretty text-lg leading-relaxed">
               {bio.map((paragraph) => (
-                <RevealItem key={paragraph.slice(0, 24)} as="p" className="mb-5 text-pretty leading-relaxed text-muted-foreground sm:text-lg">
-                  {paragraph}
-                </RevealItem>
+                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
               ))}
-            </Reveal>
+            </div>
 
-            {/* Principles grid */}
-            <Reveal stagger={0.08} className="panel-grid mt-12 rounded-xl sm:grid-cols-2">
+            <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {principles.map((p) => (
-                <RevealItem
-                  key={p.title}
-                  className="panel-cell group p-5 transition-colors duration-300 hover:bg-card"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border border-ember/30 bg-ember/10 text-ember transition-transform duration-300 group-hover:scale-110">
-                      <Terminal className="size-3" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-sm font-semibold tracking-tight">{p.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.detail}</p>
-                    </div>
-                  </div>
-                </RevealItem>
+                <div key={p.title} className="border-t border-foreground pt-3">
+                  <dt className="font-semibold">{p.title}</dt>
+                  <dd className="mt-1 text-pretty leading-relaxed text-muted-foreground">{p.detail}</dd>
+                </div>
               ))}
-            </Reveal>
+            </dl>
 
-            {/* Quick stack */}
-            <Reveal className="mt-10" delay={0.1}>
-              <p className="label mb-3 text-muted-foreground">Working stack</p>
-              <div className="flex flex-wrap gap-1.5">
-                {quickStack.map((item) => (
-                  <Tag key={item}>{item}</Tag>
-                ))}
-              </div>
-            </Reveal>
+            <p className="mt-10 border-t border-foreground pt-3 leading-relaxed">
+              <span className="font-semibold">Working stack: </span>
+              <span className="text-muted-foreground">{quickStack.join(", ")}</span>
+            </p>
           </div>
         </div>
       </Container>

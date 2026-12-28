@@ -6,7 +6,7 @@ import type { Project } from "@/types";
    Case study content is curated here. Include only information approved for public sharing.
 
    How to use it:
-   - Each object here generates a card on the homepage (if `featured: true`),
+   - Each object here generates a sheet on the homepage (if `featured: true`),
      a row on /projects, and a full case study page at /projects/<slug>.
    - Adding/removing a project needs no component changes — the routes are
      generated from this array via generateStaticParams().
@@ -28,7 +28,6 @@ export const projects: Project[] = [
     period: "2026 - Present",
     category: "AI Platform",
     featured: true,
-    accent: "jade",
 
     highlights: [
       { value: "50+", label: "MCP servers" },
@@ -146,7 +145,6 @@ export const projects: Project[] = [
     period: "2025 - Present",
     category: "Agents",
     featured: true,
-    accent: "ember",
 
     highlights: [
       { value: "6", label: "Orchestration patterns" },
@@ -253,7 +251,6 @@ export const projects: Project[] = [
     period: "2025 - Present",
     category: "Clinical AI",
     featured: true,
-    accent: "iris",
 
     highlights: [
       { value: "NL → SQL", label: "Analysis over SDTM data" },
@@ -351,11 +348,10 @@ export const projects: Project[] = [
     title: "Clinical Data Platform",
     tagline: "One source of truth for 15+ applications",
     summary:
-      "I led a team of 3–4 building a central platform that syncs IAM and clinical data across applications and automates the path from raw EDC data to standardized CDISC outputs.",
+      "I led a team of 3–4 building the central data platform behind 15+ applications. It keeps their user, permission and clinical data in sync, runs GxP-compliant document sign-off and publishing, and turns raw EDC data into standard CDISC outputs.",
     period: "2026 - Present",
     category: "Data Platform",
     featured: true,
-    accent: "jade",
 
     highlights: [
       { value: "15+", label: "Applications kept in sync" },
@@ -363,7 +359,7 @@ export const projects: Project[] = [
       { value: "GxP", label: "Compliant document workflows" },
     ],
 
-    tags: ["Kafka", "Airflow", "CDISC", "REST APIs", "PostgreSQL"],
+    tags: ["Kafka", "REST APIs", "GxP documents", "Airflow", "CDISC", "PostgreSQL"],
 
     stack: [
       { group: "Messaging", items: ["Apache Kafka", "REST APIs", "FastAPI"] },
@@ -385,26 +381,30 @@ export const projects: Project[] = [
 
     approach: {
       summary:
-        "The platform distributes IAM and clinical data through idempotent Kafka pipelines and REST APIs. Airflow runs the CDISC pipeline end to end, from raw EDC data to SDTM, ADaM and TLFs, and rolls back automatically on failure. Document sign-off and publishing notify subscriber applications, with access restricted by API keys.",
+        "The platform has three jobs. It distributes IAM and clinical data to every application through idempotent Kafka pipelines and REST APIs. It runs GxP-compliant document sign-off and publishing, and notifies subscriber applications. And it runs the CDISC pipeline in Airflow, from raw EDC data to SDTM, ADaM and TLFs, with automatic rollback on failure. Access is restricted by API keys.",
       diagram: {
-        caption: "Raw clinical data to standardized outputs and connected applications.",
+        caption: "Application data, documents and study data through one platform.",
         stages: [
           {
             name: "Collect",
             nodes: [
+              { title: "Application data", detail: "Users, permissions and clinical data" },
+              { title: "Documents", detail: "Waiting for sign-off" },
               { title: "Raw EDC data", detail: "Clinical data as captured in the study" },
             ],
           },
           {
-            name: "Transform",
+            name: "Process",
             nodes: [
+              { title: "Data sync", detail: "A repeated update is applied only once", tech: "Kafka / REST" },
+              { title: "Sign-off and publishing", detail: "GxP-compliant document workflows" },
               { title: "CDISC pipeline", detail: "SDTM, ADaM and TLFs, with rollback on failure", tech: "Airflow" },
             ],
           },
           {
-            name: "Sync",
+            name: "Store",
             nodes: [
-              { title: "Central platform", detail: "IAM and clinical data, processed idempotently", tech: "Kafka / REST" },
+              { title: "Central platform", detail: "One source of truth for every application", tech: "PostgreSQL" },
             ],
           },
           {
@@ -443,6 +443,7 @@ export const projects: Project[] = [
 
     outcomes: [
       { value: "15+", label: "Applications synced" },
+      { value: "GxP", label: "Compliant document sign-off and publishing" },
       { value: "End-to-end", label: "Automated CDISC pipeline" },
     ],
   },
@@ -457,7 +458,6 @@ export const projects: Project[] = [
     period: "2024",
     category: "Full-stack",
     featured: false,
-    accent: "ember",
 
     highlights: [
       { value: "6", label: "Interactive chart types" },

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # visual audit output
 /.screenshots/
+
+# private research notes and reports
+/docs/
