@@ -6,31 +6,21 @@ import { navLinks } from "@/data/navigation";
 import { site } from "@/data/site";
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="relative border-t border-border/60 py-12">
+    <footer className="border-t border-foreground py-10">
       <Container size="wide">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="font-display text-sm font-semibold tracking-tight">{site.name}</p>
+            <p className="font-semibold">{site.name}</p>
             <p className="mt-1 max-w-xs text-sm text-muted-foreground">{site.tagline}</p>
-            <p className="mt-4 font-mono text-[0.7rem] text-muted-foreground">
-              © {year} {site.name}
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">© {new Date().getFullYear()} {site.name}</p>
           </div>
 
           <nav aria-label="Footer navigation">
-            <ul className="grid grid-cols-2 gap-x-10 sm:grid-cols-1">
+            <ul className="flex flex-wrap gap-x-6">
               {navLinks.map((link) => (
                 <li key={link.id}>
-                  <Link
-                    href={link.href}
-                    className="group flex items-center gap-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-ember"
-                  >
-                    <span aria-hidden="true" className="font-mono text-[0.7rem] opacity-50">
-                      {link.index} /
-                    </span>
+                  <Link href={link.href} className="inline-flex min-h-10 items-center text-sm underline-offset-4 transition-colors hover:text-iris hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -38,12 +28,8 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <a
-            href="#top"
-            className="group inline-flex h-fit items-center gap-2 rounded-lg border border-border/70 bg-card/50 px-4 py-2 text-sm text-muted-foreground transition-colors duration-300 hover:border-ember/40 hover:text-ember"
-          >
-            Back to top
-            <ArrowUp className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5" />
+          <a href="#top" className="btn-line w-fit">
+            Back to top <ArrowUp className="size-4" />
           </a>
         </div>
       </Container>

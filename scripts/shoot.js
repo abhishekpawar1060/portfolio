@@ -1,8 +1,8 @@
 /**
  * Screenshot harness.
  *
- *   npm run shots                 # dark / desktop
- *   npm run shots -- light        # light / desktop
+ *   npm run shots                 # light / desktop
+ *   npm run shots -- dark         # dark / desktop
  *   npm run shots -- dark mobile  # dark / mobile
  *
  * Requires the dev server (or `npm start`) to already be running.
@@ -16,7 +16,7 @@ const { chromium } = require("playwright-core");
 const path = require("path");
 const fs = require("fs");
 
-const THEME = process.argv[2] || "dark";
+const THEME = process.argv[2] || "light";
 const DEVICE = process.argv[3] || "desktop";
 const BASE = process.env.SHOT_URL || "http://localhost:3000";
 const CHANNEL = process.env.CHANNEL || "chrome";
@@ -82,7 +82,7 @@ const SHOTS = [
 
   // Case study — the densest layout, desktop only.
   if (DEVICE === "desktop") {
-    await page.goto(`${BASE}/projects/atlas-retrieval`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/projects/mcp-integration-hub`, { waitUntil: "networkidle" });
     await page.waitForTimeout(600);
     for (const [i, top] of [0, 1100, 2100, 3100].entries()) {
       await page.evaluate((t) => window.scrollTo({ top: t, behavior: "instant" }), top);

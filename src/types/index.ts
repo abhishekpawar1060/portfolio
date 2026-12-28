@@ -14,8 +14,6 @@ export interface Metric {
   label: string;
   /** Optional delta/context line, e.g. "vs. 2.4s baseline". */
   detail?: string;
-  /** `up` renders jade (a win), `down` renders jade too when lower is better. */
-  trend?: "up" | "down" | "neutral";
 }
 
 /** One box in the architecture diagram fallback (rendered when no image exists). */
@@ -24,7 +22,7 @@ export interface ArchitectureNode {
   title: string;
   /** One line on what it does. */
   detail: string;
-  /** Optional stack note rendered in mono, e.g. "pgvector + BM25". */
+  /** Optional stack note , e.g. "pgvector + BM25". */
   tech?: string;
 }
 
@@ -44,20 +42,17 @@ export interface Project {
   tagline: string;
   /** 1–2 sentences. Card body + case study intro. */
   summary: string;
-  /** Year or range, rendered in mono. */
+  /** Year or range, . */
   period: string;
-  /** Category chip, e.g. "Retrieval", "Agents", "Platform". */
+  /** Category, e.g. "Retrieval", "Agents", "Platform". */
   category: string;
   /** Show on the homepage. Non-featured projects appear only on /projects. */
   featured: boolean;
-  /** Drives the card's accent hue so the grid doesn't read as monotone. */
-  accent: "ember" | "jade" | "iris";
-
   /** Up to 3 headline numbers shown on the card. */
   highlights: Metric[];
   /** Full stack, grouped for the case study page. */
   stack: { group: string; items: string[] }[];
-  /** Flat list for the compact card chips. Keep to ~5. */
+  /** Flat list for the project sheet. Keep to ~5. */
   tags: string[];
 
   /* --- Case study body --------------------------------------------------- */
@@ -102,18 +97,20 @@ export interface Project {
   };
 }
 
-export interface SkillCategory {
-  /** e.g. "LLM & Agent Frameworks" */
+export interface SkillGroup {
+  /** e.g. "AI agents" */
   name: string;
-  /** One line describing your depth in this area. */
+  /** One line on what this area covers. */
   blurb: string;
-  accent: "ember" | "jade" | "iris";
   skills: {
+    /** What you can do, e.g. "Guardrails". */
     name: string;
-    /** 1–5. Drives the bar/dot indicator. Be honest — it's visible. */
-    level: number;
-    /** Optional context chip, e.g. "production". */
-    note?: string;
+    /** Tools and standards used for it, most important first. */
+    tools: string[];
+    /** One sentence: what you built with them. */
+    proof: string;
+    /** Slugs of the projects that show it, from data/projects.ts. */
+    projects?: string[];
   }[];
 }
 
@@ -129,7 +126,7 @@ export interface ExperienceItem {
   /** Lead with impact. `lead` is an optional bold project name that opens the
    *  bullet; bullets without one continue the project above. */
   points: { lead?: string; text: string }[];
-  /** Rendered as mono chips under the bullets. */
+  /** Listed under the bullets. */
   stack: string[];
   /** Highlights the entry as the current role. */
   current?: boolean;

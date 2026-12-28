@@ -1,35 +1,23 @@
 "use client";
 
-import { MotionConfig } from "framer-motion";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 /**
- * Dark by default, with an explicit toggle.
+ * Light by default, with a toggle to the dark slate theme.
  *
- * `enableSystem` is off deliberately: the palette is designed dark-first, and
- * defaulting to the OS preference means half of first-time visitors never see
- * the intended look. Set `enableSystem` to true if you'd rather respect it.
+ * `enableSystem` is off on purpose: the drawing is designed ink-on-paper first,
+ * and the diagrams' small labels read best there.
  *
- * MotionConfig `reducedMotion="user"` is load-bearing, not a nicety. Motion
- * applies the preference *inside* itself — disabling transform and layout
- * animations while still resolving opacity — so the React tree is identical on
- * server and client.
- *
- * Do NOT go back to branching on `useReducedMotion()` to swap `initial`/
- * `animate` during render. The server has no matchMedia, so it renders the
- * `initial` state (opacity: 0) into the HTML; a client with reduced motion then
- * renders no animation props at all, React declines to patch the mismatch, and
- * the element stays invisible permanently. That bug blanked most of this page.
+ * Motion on this site is CSS only, and globals.css switches it off under
+ * prefers-reduced-motion. If you ever add a JS animation library, never branch
+ * on the motion preference during render: the server cannot know it, the markup
+ * will not match, and content can stay invisible. That bug once blanked most of
+ * this page (see scripts/audit.js).
  */
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NextThemesProvider
-      attribute="class"
-      defaultTheme="dark"
-      enableSystem={false}
-      disableTransitionOnChange
-    >
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    <NextThemesProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+      {children}
     </NextThemesProvider>
   );
 }

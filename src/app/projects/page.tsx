@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 
-import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import ProjectIndex from "@/components/sections/ProjectIndex";
-import Backdrop from "@/components/visuals/Backdrop";
+import Container from "@/components/ui/Container";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -12,22 +10,12 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="relative">
-      <section className="relative overflow-hidden pb-16 pt-32 sm:pt-40">
-        <Backdrop variant="subtle" />
-        <Container size="wide">
-          <SectionHeading
-            index="—"
-            kicker="Index"
-            title="Everything, in order."
-            description="The full archive. Expand a row for the summary, or open the case study for the architecture and the numbers."
-          />
-        </Container>
-      </section>
-
-      <Container size="wide" className="pb-24">
-        <ProjectIndex />
-      </Container>
-    </div>
+    <Container size="wide" className="pb-24 pt-32">
+      <h1 className="text-4xl sm:text-5xl">Everything, in order.</h1>
+      <p className="mb-12 mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+        The full archive. Expand a row for the summary, or open the case study for the architecture and the numbers.
+      </p>
+      <ProjectIndex />
+    </Container>
   );
 }

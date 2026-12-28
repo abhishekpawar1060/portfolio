@@ -1,93 +1,134 @@
-import type { SkillCategory } from "@/types";
+import type { SkillGroup } from "@/types";
 
 /* ============================================================================
    SKILLS
    ----------------------------------------------------------------------------
-   `level` is 1–5 and drives the visible indicator, so keep it honest:
-     5 = built and operated it in production, could debug it at 3am
-     4 = shipped with it repeatedly
-     3 = comfortable, used on real work
-     2 = working knowledge
-     1 = have touched it
-
-   NOTE: the levels below are an estimate inferred from what your CV shows you
-   actually shipped. Go through them once and correct anything that's off —
-   the Skills section explicitly promises "no inflation", so it should be true.
+   Each row is something you can do: the tools, one sentence on what you built
+   with them, and links to the projects that show it. Keep every sentence true
+   to data/projects.ts or data/experience.ts, because readers can click through
+   and check.
    ========================================================================= */
 
-export const skillCategories: SkillCategory[] = [
+const HUB = "mcp-integration-hub";
+const BUILDER = "no-code-agent-builder";
+const REVIEW = "clinical-data-review";
+const PLATFORM = "clinical-data-platform";
+const FINANCE = "smart-finance-manager";
+
+export const skillGroups: SkillGroup[] = [
   {
-    name: "AI & Agents",
-    blurb: "Orchestration, tool protocols, and the guardrails that keep them honest.",
-    accent: "ember",
+    name: "AI agents",
+    blurb: "Agents that use real tools, and know when to stop.",
     skills: [
-      { name: "Google ADK", level: 5, note: "production" },
-      { name: "Model Context Protocol", level: 5, note: "self-hosted" },
-      { name: "Multi-agent orchestration", level: 5, note: "6 patterns" },
-      { name: "Guardrails & grounding", level: 5 },
-      { name: "Structured output", level: 5, note: "Pydantic" },
-      { name: "FastMCP", level: 4, note: "MCP servers" },
-      { name: "RAG", level: 4 },
-      { name: "OpenAI / Gemini / DeepSeek", level: 4 },
-      { name: "CrewAI", level: 3 },
-      { name: "Vertex AI", level: 3 },
-      { name: "IBM Granite Guardian", level: 3, note: "safety gate" },
+      {
+        name: "Agent orchestration",
+        tools: ["Google ADK", "Multi-agent systems", "CrewAI"],
+        proof: "Built a platform that turns a drawn workflow into running agents, in six patterns.",
+        projects: [BUILDER],
+      },
+      {
+        name: "Tool integration",
+        tools: ["Model Context Protocol (MCP)", "FastMCP"],
+        proof: "Led a hub of 50+ servers and 700+ tools, with shared retries when a call fails.",
+        projects: [HUB, BUILDER],
+      },
+      {
+        name: "Language models",
+        tools: ["OpenAI", "Gemini", "DeepSeek", "Vertex AI"],
+        proof: "Connected three model providers, so users can choose one for each agent.",
+        projects: [BUILDER],
+      },
+      {
+        name: "Guardrails",
+        tools: ["SQLGlot", "IBM Granite Guardian", "Pydantic structured output"],
+        proof: "Screened every question and parsed every query, so only read-only SQL can run.",
+        projects: [REVIEW],
+      },
     ],
   },
   {
-    name: "Data & Retrieval",
-    blurb: "Where the agents get their facts, and how those facts stay consistent.",
-    accent: "jade",
+    name: "Data",
+    blurb: "Where agents get their facts, and how those facts stay correct.",
     skills: [
-      { name: "PostgreSQL", level: 5 },
-      { name: "MongoDB", level: 5 },
-      { name: "Apache Kafka", level: 4, note: "idempotent" },
-      { name: "Apache Airflow", level: 4, note: "CDISC ETL" },
-      { name: "CDISC standards", level: 3, note: "SDTM, ADaM, TLF" },
-      { name: "Weaviate", level: 4, note: "hybrid search" },
-      { name: "BM25 + dense retrieval", level: 4 },
-      { name: "SQLGlot", level: 4, note: "static validation" },
-      { name: "Neo4j", level: 3 },
+      {
+        name: "Search and RAG",
+        tools: ["Weaviate", "Hybrid search (BM25 + dense)", "Embeddings"],
+        proof: "Built RAG pipelines that agents reach through 5 dedicated MCP servers.",
+        projects: [HUB],
+      },
+      {
+        name: "Data sync",
+        tools: ["Apache Kafka", "REST APIs"],
+        proof: "Kept 15+ applications in sync. An update that arrives twice is applied once.",
+        projects: [PLATFORM],
+      },
+      {
+        name: "Clinical data",
+        tools: ["Apache Airflow", "CDISC SDTM", "ADaM", "TLF"],
+        proof: "Automated the path from raw study data to standard outputs, with rollback on failure.",
+        projects: [PLATFORM, REVIEW],
+      },
+      {
+        name: "GxP documents",
+        tools: ["Sign-off", "Publishing", "API-key access"],
+        proof: "Built compliant document workflows that notify 15+ applications.",
+        projects: [PLATFORM],
+      },
+      {
+        name: "Databases",
+        tools: ["PostgreSQL", "MongoDB", "Neo4j"],
+        proof: "Used PostgreSQL for clinical data and MongoDB for agent settings.",
+        projects: [REVIEW, PLATFORM, BUILDER],
+      },
     ],
   },
   {
-    name: "Backend & Infrastructure",
-    blurb: "Serving it, streaming it, and getting it deployed without drama.",
-    accent: "iris",
+    name: "Backend and cloud",
+    blurb: "Serving it, streaming it, and keeping it running.",
     skills: [
-      { name: "FastAPI", level: 5 },
-      { name: "REST APIs", level: 5 },
-      { name: "Azure", level: 4, note: "App Service, ACR" },
-      { name: "Azure Container Apps", level: 4 },
-      { name: "Docker", level: 4 },
-      { name: "Azure DevOps Pipelines", level: 4, note: "CI/CD" },
-      { name: "WebSocket / SSE", level: 4 },
-      { name: "Node.js / Express", level: 4 },
-      { name: "OpenTelemetry", level: 3 },
-      { name: "MLflow", level: 3 },
-      { name: "AgentOps", level: 3 },
+      {
+        name: "APIs and streaming",
+        tools: ["FastAPI", "WebSocket", "SSE", "Node.js", "Express"],
+        proof: "Streamed agent answers to users while the agents were still working.",
+        projects: [BUILDER, HUB],
+      },
+      {
+        name: "Deployment",
+        tools: ["Docker", "Azure Container Apps", "Azure App Service", "Azure DevOps Pipelines", "Linux"],
+        proof: "Packaged services as containers and ran them on Azure.",
+        projects: [HUB, BUILDER, PLATFORM],
+      },
+      {
+        name: "Monitoring",
+        tools: ["OpenTelemetry", "MLflow", "AgentOps"],
+        proof: "Working knowledge of tracing and tracking for model and agent runs.",
+      },
     ],
   },
   {
-    name: "Languages & Frontend",
-    blurb: "The daily drivers, and enough front-end to ship the whole feature.",
-    accent: "ember",
+    name: "Languages and frontend",
+    blurb: "Enough frontend to ship the whole feature.",
     skills: [
-      { name: "Python", level: 5, note: "primary" },
-      { name: "SQL", level: 5 },
-      { name: "TypeScript / JavaScript", level: 4 },
-      { name: "React", level: 4 },
-      { name: "Next.js", level: 3 },
-      { name: "React Flow", level: 4, note: "@xyflow/react" },
-      { name: "Linux", level: 4, note: "CLA certified" },
-      { name: "Java", level: 3 },
-      { name: "Zustand", level: 3 },
+      {
+        name: "Languages",
+        tools: ["Python", "SQL", "TypeScript", "JavaScript", "Java"],
+        proof: "Python is my main language, in all four of my main projects.",
+        projects: [HUB, BUILDER, REVIEW, PLATFORM],
+      },
+      {
+        name: "Interfaces",
+        tools: ["React", "React Flow", "Next.js", "Zustand"],
+        proof: "Built a drag-and-drop canvas for agents, and dashboards for clinical reviewers.",
+        projects: [BUILDER, REVIEW, FINANCE],
+      },
     ],
   },
 ];
 
-/* Currently learning — update freely, this is meant to move. */
+/* Currently learning. Update freely, this is meant to move. */
 export const currentlyLearning = [
+  "Writing skills for AI agents",
+  "Agentic RAG systems",
   "Agent evaluation harnesses",
   "Distributed tracing for LLM calls",
   "LangGraph deep research patterns",
